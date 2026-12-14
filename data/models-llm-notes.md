@@ -676,3 +676,457 @@ It is kept below verbatim, per model id, so nothing is lost. Only fields whose c
 
 - Previous `license_note`: Permissive: commercial use is allowed for companies of any size; keep the licence and notices.
 - Previous `notes`: This is a reranker, not an embedder: it scores query-passage pairs. llama-server supports it with --reranking. 4B and 8B versions exist for higher accuracy.
+
+## Update 2026-12-11
+
+Checked on 2026-12-11 with the same method as above (Hugging Face API safetensors counts, `config.json`, model cards and `LICENSE` files, the Artificial Analysis leaderboard data, llama.cpp on GitHub, ollama.com tag pages, OpenRouter). The file now has 61 entries: 56 chat/vision models and 5 embedding/reranker models. Research for the very large models and for the small/mid candidates was split into two passes; their notes follow below, after the three entries written directly in this pass.
+
+### What changed
+
+**Added (10).**
+
+| id | size | why it was added |
+|---|---|---|
+| `nanbeige4.3-3b` | 4.17B stored, 22 layers run twice (6.8B effective) | Requested. AA v5.0.2 14.9, far above every other model under 5B (LFM3 1.7B 6.0, Gemma 4 E4B 4.8). Apache-2.0. |
+| `qwen4-35b-a3b` | 56.8B stored incl. 20.5B n-gram table, 3B active | Requested. AA 22.9 (default effort "high"); replaces `qwen3.6-35b-a3b`. |
+| `nanbeige4.3-33b` | 33.1B dense | Sibling (teacher) of the 3B, released 24 Oct and missed in the November pass. AA 20.4; best open model up to 45B on AA's Terminal-Bench 4.1 (29.3%). |
+| `ling-3.2-air` | 127.9B, 5.5B active | AA 23.4, MIT; best freely licensed model in the ~120-180B class. |
+| `bienenelfe-1.1` | 75.1B, 3.44B active | Aleph Alpha's German/English model (23 Nov), Apache-2.0, EU lab; fills the German-language specialist slot. No AA score. |
+| `hy4-flash` | 220.3B incl. 63.4B Engram table, 11.3B active | AA 24.3. Left out in November for lack of llama.cpp support; mainline support landed on 25 Nov. |
+| `ling-3.2-flash` | 572.6B, 25B active | AA 32.7; replaces `ling-3.1-flash-1019`. |
+| `hy4-774b` | 774.4B, 49B active | AA 34.6, third-best open model. Open weights public on 20 Nov. Mainline llama.cpp does not support this final checkpoint yet (included on the same logic as Kimi K3.1 Pro). |
+| `ergo-1.1t` | 1,105.6B, 55B active | AA 38.0, second-best open model (Amazon, 1 Dec). Mainline llama.cpp since 2 Dec. |
+| `mistral-multimodal-embed-1b` | 1.24B | Mistral's text-to-image/video embedder (Apache-2.0, 36 languages incl. German and Swedish). |
+
+**Removed (2), each superseded in the same family and size class.**
+- `qwen3.6-35b-a3b` → `qwen4-35b-a3b`. Same lab, same 35B-A3B shape (40 layers, 10 of them full attention with 2 KV heads, 256 experts with 8 routed + 1 shared), same Apache-2.0 licence and the same KV cost per token (20,480 B). Qwen4 scores 22.9 on AA against an estimated 9.5, adds a 1M-token context, and its lab API is cheaper ($0.06/$0.36 vs $0.375/$2.25 per MTok). Its `api_open` entry was removed too.
+- `ling-3.1-flash-1019` → `ling-3.2-flash`. Same lab, same 560B-A25B design (63 Kimi Delta Attention + 9 MLA layers), same MIT licence, AA 32.7 vs 29.6, now also reads images and video. Its `api_open` entry and its `overrides.json` entry were removed.
+
+Nothing else was removed. Older entries stay where they remain a sensible choice.
+
+**Code touched because of the removal.** The Learn chapters on speed and on mixture-of-experts models (`src/learn.js`) used `qwen3.6-35b-a3b` as their example; they now use `qwen4-35b-a3b`. Because Qwen4 has a lookup table that can stay on disk, the two "read per token" figures there now divide by the resident parameter count (`params_resident_b`, falling back to `params_total_b`), matching how the weights figure next to them is already computed. README: model counts updated to about 55 text and vision models and 37 media models.
+
+### Quality index in this update
+
+- Artificial Analysis now publishes **Intelligence Index v5.0.2** ("Terminal-Bench 4.1 replaces Terminal-Bench 4.0, and FrontierCode-AA 2.0 is regraded"). v5.0.1 is no longer shown.
+- For the 20 existing entries that appear on the 2026-12-11 page, v5.0.2 equals the stored v5.0.1 value within 0.15 (for example Kimi K3.1 Pro 46.5 → 46.6, DeepSeek V4.1 Flash high 28.6 → 28.7, Qwen3.8 Flash-Next 28.6 → 28.5, Mistral Large 4 high 26.1 → 26.1, Gemma 4 31B 4.4 → 4.4). The new values were therefore stored as `artificial-analysis` without adjustment.
+- New values (default mode): Ergo 38.0, Hy4 34.6, Ling 3.2 Flash 32.7, Hy4 Flash 24.3, Ling-3.2-air 23.4, Qwen4 35B-A3B 22.9 (High; Xhigh 24.7, Low 22.8, non-reasoning 13.7), Nanbeige4.3-33B 20.4, Nanbeige4.3-3B 14.9. Bienenelfe 1.1 is not on AA (`null`).
+- Not changed in this update, for the next full refresh: AA now publishes Gemma 4 26B-A4B (Reasoning) at 4.0, where the file has the sub-score estimate 5.3; AA now lists Inkling 2 Mini at 20.1 (same value, so its source could become `artificial-analysis`); AA marks Qwen3.8 27B as deprecated and no longer shows it on the leaderboard page (the stored 20.1 is a 19 Nov reading); Ling 3.1 Flash is no longer shown.
+
+### Conventions used for the new entries
+
+- **Looped models.** Nanbeige4.3 3B runs its 22 layers twice per token (`num_loops: 2`). `params_active_b` = 6.8, computed as 2 × 3.15B non-embedding parameters + 0.51B output head (the card only says "3B non-embedding"); this follows Inkling 2 Mini, whose effective count also counts repeated passes. The KV figure counts both passes because llama.cpp's `src/models/nanbeige.cpp` (master, read 2026-12-11) gives every pass its own cache slot ("each slot still has its own KV index"). Tier `tiny` by stored size (4.17B), like Gemma 4 E4B.
+- **Lookup tables on SSD.** Qwen4 35B-A3B: 10,000,000 × 2,048 = 20.48B n-gram parameters at layer 2, so `params_resident_b` 36.3 (56.82 − 20.48). Unsloth's guide keeps it on SSD with `--ple <file>` or `-ot per_layer_token_embd=CPU`; Ollama's default `qwen4:35b-a3b` download (36-37 GB) keeps it in memory. Hy4 flash: 63.4B Engram table, `params_resident_b` 156.9.
+- **Natively low-precision checkpoints (new).** Ergo (MXFP4 experts, 625,993,710,592 bytes / 1,105.55B params = 4.53 bits → `native_bits` 4.5), Ling 3.2 flash and air (FP8 → 8.2), Bienenelfe 1.1 (FP8 with 128×128 blocks, 72.7B FP8 + 2.4B BF16 parameters → 8.2).
+- **Namespaced Ollama tag.** Nanbeige publishes under ollama.com/nanbeige. There is no `latest` tag, so the entry uses `nanbeige/Nanbeige4.3-3B:q6_k`, the lab's recommended tier (tags bf16, q8_0, q6_k, q4_k_m checked).
+- **Embedding entries.** `mistral-multimodal-embed-1b` has `context_max: null` (Mistral sets no text length limit and truncation is off) and, like the other embedders, no `api_open` entry.
+
+### KV formulas (new entries)
+
+| id | formula | bytes/token |
+|---|---|---|
+| nanbeige4.3-3b | 22 layers × 2 loop passes × 2 × 8 × 128 × 2 (full GQA; 90,112 if a runtime shared one cache across passes) | 180,224 |
+| qwen4-35b-a3b | 10 of 40 × 2 × 2 × 256 × 2 (+~0.6 KB indexer key, not counted) | 20,480 |
+| nanbeige4.3-33b | 52 × 2 × 8 × 128 × 2 | 212,992 |
+| ling-3.2-air | MLA 7 × (512 + 64) × 2; 35 KDA layers fixed | 8,064 |
+| bienenelfe-1.1 | 4 own-cache sparse layers (10 sparse, 6 reuse another layer's cache) × 2 × 4 × 128 × 2; 40 sliding layers (513 tokens) ~42 MB fixed | 8,192 |
+| hy4-flash | MLA 12 sparse layers × (512 + 64) × 2; 30 sliding layers ~17.7 MB fixed | 13,824 |
+| ling-3.2-flash | MLA 9 × (512 + 64) × 2; 63 KDA layers fixed | 10,368 |
+| hy4-774b | MLA 78 × (512 + 64) × 2 (indexer keys ~5 KB, not counted) | 89,856 |
+| ergo-1.1t | 16 full of 64 × 2 × 8 × 128 × 2; 48 sliding layers (512 tokens) ~101 MB fixed | 65,536 |
+| mistral-multimodal-embed-1b | embedding model, no cache | null |
+
+### `qwen4-35b-a3b` (Qwen4 35B-A3B)
+
+**Sources:** https://huggingface.co/Qwen/Qwen4-35B-A3B (README, `config.json`, `LICENSE` = Apache 2.0 text), HF API (created 2026-12-03, safetensors 56,823,261,843 BF16), https://huggingface.co/blog/qwen4 (published 4 Dec 2026), https://unsloth.ai/docs/models/qwen4 (updated 8 Dec), https://ollama.com/library/qwen4 and /tags, https://huggingface.co/api/models/unsloth/Qwen4-35B-A3B-GGUF/tree/main?recursive=true, https://huggingface.co/api/models/ggml-org/Qwen4-35B-A3B-GGUF/tree/main, AA leaderboard data.
+
+- **Architecture (card + config):** 40 layers in 10 × (3 Gated DeltaNet + 1 Qwen Sparse Attention); QSA 16 Q / 2 KV heads, head_dim 256, RoPE on 64 dims; indexer MQA 4 heads / 1 key head, dim 128, compress ratio 4, budget 2,048 tokens; 256 experts, 8 routed + 1 shared, expert dim 512; gated residual with 4 branches; 1 MTP layer (2B). Card: "35B with 3B activated, plus 20B n-gram embedding and 2B MTP". The HF blog says "~3.8B active"; the entry keeps the card's 3B (my own count of the per-token weights, including the output head, also gives about 2.9-3B).
+- **Context:** 1,048,576 native (card and config). **Modalities:** text, image, video (27-layer ViT). **Thinking:** `reasoning_effort` xhigh / high (default) / low / off, so `optional`.
+- **Local runtimes:** llama.cpp mainline (Unsloth: support from PR #33626 onward; HF blog: day-0 support), Ollama `qwen4:35b-a3b` (36-37 GB; bf16 114 GB; nvfp4 and MLX tags; none cloud-only), LM Studio, MLX. Unsloth UD-Q4_K_XL = 24.72 GB main file + 11.52 GB n-gram table file (IQ4_NL); Unsloth memory table: 4-bit 21-25 GB, 8-bit 41 GB, with the table on SSD. ggml-org Q4_K_M ≈ 32.9 GB in three shards.
+- **Evidence for `good_for`** ("replies quickly, scores above Qwen3.8 27B overall, strong at office tasks with tools"): 3B active; AA v5.0.2 22.9 vs Qwen3.8 27B 20.1 (v5.0.1); AA-Briefcase 1491 (Inkling 2 Mini 1263, Nanbeige4.3-33B 1162), AutomationBench-AA 56.4%. Qwen's own numbers (via Unsloth): DeepSWE v1.1 61.8 vs Qwen3.8 Flash-Next 58.7, APEX-Agents v1.1 59.0, GPQA 86.9. The benchmark image on the card (`score.png` on Alibaba's CDN) could not be downloaded (TLS error), so the card's own chart was not read.
+- **Evidence for `weak_at`** ("behind Nanbeige4.3 33B and Qwen3.8 Flash-Next at long command-line programming jobs"): AA Terminal-Bench 4.1 11.1% at high (21.2% at xhigh, Qwen's figure) vs Nanbeige4.3-33B 29.3% and Qwen3.8 Flash-Next 24.2%.
+- **Uncertain:** active parameters (card 3B vs blog 3.8B); the speed benefit of keeping the n-gram table on SSD is not measured independently.
+
+### `nanbeige4.3-3b` (Nanbeige4.3 3B)
+
+**Sources:** https://huggingface.co/Nanbeige/Nanbeige4.3-3B (README, `config.json`; created 2026-12-08; safetensors 4,169,800,704 BF16; no `LICENSE` file, Apache-2.0 from the card metadata), https://huggingface.co/Nanbeige/Nanbeige4.3-3B-GGUF (README; files BF16 8.34 GB, Q8_0 4.43 GB, Q6_K 3.72 GB, Q4_K_M 2.79 GB), https://ollama.com/nanbeige/Nanbeige4.3-3B/tags (bf16, q8_0, q6_k, q4_k_m), https://raw.githubusercontent.com/ggml-org/llama.cpp/master/src/models/nanbeige.cpp, AA leaderboard data. Sibling repos: -FP8, -INT8, -INT4, -Dflash2 (draft model for speculative decoding).
+
+- **Architecture:** `NanbeigeForCausalLM` (custom code in Transformers), 22 layers, hidden 3,072, 48 Q / 8 KV heads, head_dim 128, full attention, `num_loops: 2`, vocab 166,144 (untied output head), context 524,288 (card and config).
+- **Local runtimes:** llama.cpp mainline has a `nanbeige` architecture with loop support (README: "Requires llama.cpp >= v0.4.0"); Ollama (lab namespace), LM Studio. The lab's Q6_K and Q4_K_M files were made with "sensitivity-aware mixed precision" and "QAD + Online RL-QAT under quantized KV cache" (q8_0/q5_1 and q5_1/q5_1 K/V); the lab recommends Q6_K for 8-16 GB devices. The released safetensors are BF16, so no `native_bits` override.
+- **Evidence for `good_for`:** AA v5.0.2 14.9 (AutomationBench-AA 58.2%, AA-Omniscience accuracy 19.1%) vs LFM3 1.7B 6.0 and Gemma 4 E4B 4.8. Lab table (thinking mode): Terminal-Bench 2.1 68.57, SWE-bench Pro 67.85, Toolathlon-verified 64.80, BrowseComp 48.83, average 50.67 vs 30.72 for Qwen3.5 9B and 39.25 for Spark X2.6-4B.
+- **Evidence for `weak_at`:** card language tags `en`, `zh` only (no German or Swedish tests); the card recommends output budgets of 65,536 (agent tasks) to 131,072 tokens (reasoning), and AA notes very long outputs for its 33B sibling.
+- **Lab:** the card's contact address is at kanzhun.com; the entry uses "Nanbeige", as AA does.
+
+### `bienenelfe-1.1` (Bienenelfe 1.1, Aleph Alpha)
+
+**Sources:** https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1 (README, `config.json`, `LICENSE` Apache 2.0, `RESPONSIBLE_USE.md`; created 2026-11-20; safetensors 75,112,665,344 = 72.72B F8_E4M3 + 2.39B BF16; 77.5 GB), https://aleph-alpha.com/en/blog/bienenelfe-1-1/ (dated 23 Nov 2026), https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1-GGUF (README; IQ1_M 16.58 GB, IQ2_XXS 18.94, IQ2_XS 21.34, Q3_K_M 35.98, IQ4_XS 40.18, Q4_0 42.63, Q4_K_M 45.51, Q5_K_M 53.39, Q6_K 61.77, Q8_0 79.95 GB), https://github.com/ggml-org/llama.cpp/pull/32891 (GitHub API: open, not merged, last updated 2026-12-11), ollama.com/library/bienenelfe (404).
+
+- **Architecture (card + config):** `Kolibri1_1ForCausalLM`, 50 layers (2 dense + 48 MoE), hidden 2,560, 48 Q / 4 KV heads, head_dim 128, 4:1 sliding-window (512 + current token) to sparse ("indexed") attention; `kv_source_layers` shows layers 9, 14 and 49 reuse layer 4's cache and 34, 39, 44 reuse layer 29's, so 4 sparse layers (4, 19, 24, 29) own a growing cache; RoPE only in the sliding layers; 384 routed experts, 6 selected + 1 shared; `kv_cache_qat: true`. Card: 75B total, 3.44B active (3,439,874,304), context 262,144 native, up to 1,048,576 by extrapolation (lab recommends ≤262,144 for complex tasks). Reasoning effort low/medium/high, or `none` / `enable_thinking=false`. Tool calling yes.
+- **Languages:** German and English only, by design ("depth over breadth"); German-tailored tokenizer. Signatory of the EU GPAI Code of Practice.
+- **Evidence for `good_for`** (lab table, Aleph Alpha's own benchmark mix, unquantized model in vLLM): Overall (DE) 74.2 vs Qwen3.6 35B-A3B 67.4, Gemma 4 26B-A4B 66.1, gpt-oss-120b 65.1, Nemotron 3.5 Lightning 62.4, Mistral Small 4 58.3; behind Qwen3.8 27B (79.2) and Qwen3.8 Flash-Next (81.8). Overall 73.2 (EN 72.2). Blog: "the strongest model in its weight class (3-4B active parameters) in both English and German", 3.4× less GPU time per task than Bienenelfe 1.0. KV 8,192 B/token supports "little memory for long texts".
+- **Evidence for `weak_at`:** language list (card); llama.cpp PR #32891 still open, and the GGUF card says "llama.cpp can't load Bienenelfe 1.1 until ggml-org/llama.cpp#32891 merges". (The blog says it "now ships with official GGUF quantizations and a llama.cpp implementation", which refers to that PR.)
+- **Name:** the architecture is called Kolibri 1.1 and STACKIT's price list shows "Aleph Alpha Kolibri 1.1"; third-party pages describe Kolibri 1.1 with the same date and figures. Aleph Alpha's own pages use Bienenelfe 1.1. Treated as the same model; not confirmed by the lab.
+- **Quality index:** `null`. AA has no record; the lab reports AA-Omniscience accuracy 17.3 and hallucination rate 38.9 from its own runs, too few sub-scores for the regression estimate used elsewhere.
+- **Bienenelfe 1 (2 Oct 2026)** was not in the November file and is not added now; 1.1 replaces it.
+
+### Very large models (research pass notes)
+
+Checked on 2026-12-11. Everything below was read today from the Hugging Face API (`/api/models/<repo>?expand[]=safetensors&expand[]=createdAt`, `/commits/main`), each repo's `config.json`, `model.safetensors.index.json`, README and LICENSE, the llama.cpp GitHub API (PRs, releases, master source files), ollama.com library pages, the Artificial Analysis (AA) leaderboard and provider pages (data embedded in the pages), OpenRouter's models and per-provider endpoints APIs, and the EU host catalogues listed under prices.
+
+#### Recommendation
+
+| id | action | why |
+|---|---|---|
+| `ergo-1.1t` | **add** | AA v5.0.2 38.0, second-best open model. Mainline llama.cpp support merged 2 Dec (in v1.1.1, 4 Dec); ggml-org GGUF. |
+| `ling-3.2-flash` | **add, replacing `ling-3.1-flash-1019`** | Same 560B-A25B KDA+MLA design, AA 32.7 vs 29.6, adds image/video input. Same MIT licence. |
+| `ling-3.2-air` | **add** | AA 23.4 at 128B / 5.5B active, MIT. Second only to Qwen3.8 Flash-Next in the ~120-180B class, and the best freely licensed model there. Caveat: llama.cpp RoPE bug (below). |
+| `hy4-flash` | **add** | The blocker from last time is gone: mainline llama.cpp has supported `hy_v4_flash` (text and vision) since 25 Nov; bartowski GGUFs made with mainline b12843. Engram table is read lazily from disk by llama.cpp. |
+| `hy4-774b` | **add** (same logic as Kimi K3.1 Pro: near the top of the AA list) | AA 34.6, third-best open model. But no mainline llama.cpp support for the final `HYV4VLForConditionalGeneration` checkpoint; GGUFs need a closed/unmerged PR branch. |
+| `ernie-5.5-flash-preview` | **hold (not added)** | AA 31.3 and Apache-2.0, but Baidu calls it an intermediate post-training checkpoint with an official release to follow, and llama.cpp support is still two open PRs (#31925, #33875). Re-check when either the final release ships or a PR merges. |
+
+ERNIE was not added; it is listed under "Left out this round" at the end of this update.
+
+The older sections above were left as they were; the convention changes this implies (new natively low-precision checkpoints, new SSD lookup tables, new licences, Hy4 flash and Hy4 no longer left out) are listed in this update.
+
+#### Quality index (AA Intelligence Index v5.0.2, read 2026-12-11)
+
+Source: https://artificialanalysis.ai/leaderboards/models (embedded data). Each model has a single AA variant (all reasoning, default settings). Top open-weights list today: Kimi K3.1 Pro 46.55, **Amazon Ergo 38.02**, **Tencent Hy4 34.57**, **Ling 3.2 Flash 32.66**, DeepSeek V4.1 Flash 1017 (Max) 32.40, **ERNIE 5.5 Flash Preview 31.29**, Inkling 2 Small 30.68, MiMo-V2.6-Pro 29.94, MiniMax-M3.1-Flash 29.06, DeepSeek V4.1 Flash 1017 (High) 28.74, ... **Tencent Hy4 Flash 24.30**, **Ling-3.2-air 23.44**. Existing entries move by ≤0.15 between v5.0.1 and v5.0.2 (Kimi 46.5 → 46.55, DeepSeek High 28.6 → 28.74). Ling 3.1 Flash is no longer on the leaderboard page.
+
+Not in scope but worth a look: **Qwen4 35B A3B** scores 24.71 (Xhigh) / 22.94 (High) on v5.0.2, above Ling-3.2-air and Hy4 flash; mainline llama.cpp added it in v1.1.1 (4 Dec).
+
+---
+
+#### `ergo-1.1t` (Amazon Ergo 1.1T-A55B)
+
+**Sources:** https://huggingface.co/Amazon-FMR/Ergo (README, config.json, LICENSE.md, chat_template.jinja), https://huggingface.co/Amazon-FMR/Ergo-bf16, https://huggingface.co/Amazon-FMR/Ergo-mxfp8, https://huggingface.co/Amazon-FMR/Ergo-dspark, https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html, transformers reference `configuration_ergo.py` / `modeling_ergo.py` at commit b14a23d (linked from the llama.cpp PR), https://github.com/ggml-org/llama.cpp/pull/33485, https://huggingface.co/ggml-org/Ergo-GGUF, https://huggingface.co/antirez/ergo-gguf, https://ollama.com/library/ergo and /tags.
+
+- **Release:** card "Release date December 1, 2026"; Bedrock launch 1 Dec; HF repo created 23 Nov (private), first public commit "Amazon Ergo release" 1 Dec 17:33 UTC.
+- **Params:** HF safetensors 1,105,550,933,760 (MXFP4 repo and BF16 repo identical). Card: 1.1T total, 55B active, 256 routed experts (8 active) + 1 shared, 1 dense layer.
+- **Architecture:** 64 layers, 64 query heads, 8 KV heads, head_dim 128, `global_attention_every_n_layers` 4, `local_attention_window` 512. Per `configuration_ergo.py`, layer i is full attention when (i+1) % 4 == 0, so 16 full-attention layers (no position embeddings) and 48 sliding-window layers (RoPE).
+- **KV:** 16 × 2 × 8 × 128 × 2 = **65,536 B/token**. Sliding-window layers: 48 × 512 × 2 × 8 × 128 × 2 = 100,663,296 B ≈ 101 MB fixed.
+- **Context:** 1,048,576 (card and config). Max output 128K.
+- **Modalities:** text only (card limitation "cannot read images"; Bedrock input Text).
+- **Thinking:** `always`. Card: "Fixed reasoning effort: Amazon Ergo always reasons." Bedrock accepts reasoning_effort low/medium/high/xhigh/max, and "none" returns 400. The chat template does have an undocumented `enable_thinking=false` branch (pre-fills an empty reasoning block); not used for the classification because the lab says it always reasons.
+- **Tool use:** yes (template tool definitions; Bedrock client-side tools).
+- **Precision:** main repo MXFP4 routed experts, rest BF16/F32; 625,993,710,592 bytes → 4.53 bits/param → override `native_bits: 4.5`. MXFP8 (1.17 TB) and BF16 (2.22 TB) repos also published. Ergo-dspark is a separate 3.24B BF16 speculative-decoding draft model.
+- **Licence (LICENSE.md, Amazon Ergo Open-Weights License):** free; use, modify, redistribute, sell. Conditions: include the licence; follow the attached Acceptable Use Policy (no illegal use, disinformation, privacy violations, violence, CSAM, harassment, security attacks, IP infringement, spam, circumventing safety measures; not intended for under-18s; licensee must disclose risks to end users; not validated for EU AI Act high-risk uses; human oversight for consequential decisions). §3: if the licensee or affiliates run a Model-as-a-Service business and aggregate gross revenue exceeds US$20M in any 12 months, a separate written agreement with Amazon is needed before offering the model in that business; internal use, research, non-MaaS commercial use and use as a feature of one's own product are exempt. §4: no reverse engineering of training data. Licensor is Amazon Media EU S.à r.l. for EEA/CH/UK licensees. No country exclusions, no attribution/UI-credit clause.
+- **Local runtime:** llama.cpp PR #33485 "model: support Amazon-FMR/Ergo" merged 2026-12-02; release v1.1.1 (2026-12-04) lists Ergo and contains the merge commit (GitHub compare: v1.1.1 is ahead of 9b4a75c). ggml-org/Ergo-GGUF: 7 shards, MXFP4 experts + BF16 rest, ~622 GB, "Requires a llama.cpp build that includes PR 33485". PR test: 8× RTX PRO 6000, tg128 23.3 t/s. antirez/ergo-gguf: one 368 GB IQ2_XXS/Q2_K file for the separate DwarfStar (ds4) runtime with SSD streaming, not llama.cpp. Open follow-ups: #33735 (per-layer expert count), #34342 (FP16 overflow guard in ReLU² FFN) — possible backend-specific issues. No unsloth or bartowski GGUF yet. Ollama: `ergo:cloud` only → `ollama_tag: null`.
+- **Evidence for good_for ("second only to Kimi K3.1 Pro ... long programming jobs on its own"):** AA v5.0.2 38.02 (second open). AA sub-scores: Terminal-Bench 4.1 49.0% (second open after Kimi 68.2%), AA-Briefcase 1630 (Kimi 1666), FrontierCode 2.0 28.8% (second open after Hy4 31.2%), AA-Omniscience non-hallucination 77.4% (highest among open models scoring above 25 on the index). Card: FrontierSWE v2 31.5 (best open in Amazon's table), DeepSWE 74.2, Terminal-Bench 4.0 46.2, FMR-Bench AI SWE 65.4 (internal).
+- **Evidence for weak_at ("text only, weaker at science and general knowledge"):** card limitations ("lower relative scores on general knowledge and scientific reasoning benchmarks", text only). AA HLE-Diamond 20.5% vs Hy4 32.7%, Inkling 2 Small 28.7%, Kimi 37.3%; AA-Omniscience accuracy 34.0% vs Hy4 50.0%.
+- **Uncertain:** whether all llama.cpp backends handle the ReLU² FP16 overflow (PR #34342 open).
+
+#### `ling-3.2-flash` (Ling-3.2-flash)
+
+**Sources:** https://huggingface.co/inclusionAI/Ling-3.2-flash (README, config.json, chat_template.jinja, safetensors index), https://huggingface.co/Xylolabs/Ling-3.2-flash-GGUF, https://github.com/ggml-org/llama.cpp/pull/29151, https://github.com/ggml-org/llama.cpp/pull/33360, https://github.com/ggml-org/llama.cpp/issues/33079.
+
+- **Release:** HF repo created and first commit 2026-12-07 (open weights). OpenRouter has served it since 2026-11-13 (slug `inclusionai/ling-3.2-flash-20261113`). `released: 2026-12`.
+- **Params:** HF 572,572,234,288 (FP8 E4M3 570.6B + BF16 1.9B). Card: 560B total, 25B active; checkpoint includes MTP weights and the 27-block vision tower.
+- **Architecture:** `BailingMoeV3VLForConditionalGeneration`; text config 72 layers, `layer_group_size` 8 → card "63 KDA + 9 Gated MLA (7:1)", 4 dense layers, 512 routed experts (8 active) + 1 shared, kv_lora_rank 512, qk_rope_head_dim 64.
+- **KV:** MLA 9 × (512 + 64) × 2 = **10,368 B/token**; 63 KDA layers fixed state.
+- **Context:** card 1M (YaRN factor 4 via override args); config `text_config.max_position_embeddings` 262,144 with no rope scaling. Entry uses 1,048,576 as for Ling 3.1.
+- **Modalities:** text, image, video (card).
+- **Thinking:** optional (`enable_thinking` false → "detailed thinking off"; default on). Tool use: yes (ling3 parser).
+- **Precision:** FP8 block-wise; 574,656,388,192 bytes = 8.03 bits/param → override `native_bits: 8.2` (project convention for FP8, same as Ling 3.1).
+- **Licence:** HF metadata and README front matter "license: mit". The repo has **no LICENSE file**, so the MIT text itself could not be read. Same treatment as before (permissive, keep copyright notice).
+- **Local runtime:** the `bailingmoe3` architecture (Ling 3.0 VL, KDA + MLA + vision) has been in mainline llama.cpp since PR #29151 (merged 2026-09-24). Open issue #33079: Ling 3.x **VL** GGUFs made with the mainline converter rotate RoPE with half-split pairs while the model uses adjacent pairs, causing repetition loops after ~5-15K tokens (reports on HIP, Vulkan, NVIDIA). Converter fix PR #33360 is open; existing VL GGUFs must be re-converted. Xylolabs/Ling-3.2-flash-GGUF (created 2026-12-09) was converted with PR #33360 applied and "runs on stock llama.cpp b13072"; text only (no mmproj). Sizes: Q4_K_M 345.8 GB, IQ4_XS 317.9 GB, IQ3_M 264.1 GB, Q8_0 599.6 GB. No unsloth/bartowski/ggml-org GGUF yet. No Ollama library page (ling, ling3.2, ling-3.2 → 404).
+- **Evidence for good_for ("long professional documents, scanned pages with tables and formulas, reports"):** card: OmniDocBench 1.5 92.1 (highest of seven compared), GDP.pdf all-pass 24.8% (from 12.6%), AA-Briefcase Elo 1534. AA sub-scores: GDP.pdf 24.8% (third open after Kimi 31.4%, Inkling 25.2%), AA-Briefcase 1534 (fifth open), Terminal-Bench-Science 19.0% (third open).
+- **Evidence for weak_at ("hardest programming problems"):** AA FrontierCode 2.0 17.4% vs Inkling 2 Small 25.4%, DeepSeek V4.1 (Max) 28.2%, Hy4 31.2%. (Card DeepSWE 72.1 is good, so the claim is limited to the hardest problems.)
+- **Replaces** `ling-3.1-flash-1019` (also remove its `api_open` entry and its `native_bits` override).
+
+#### `ling-3.2-air` (Ling-3.2-air)
+
+**Sources:** https://huggingface.co/inclusionAI/Ling-3.2-air (README, config.json, chat_template.jinja, commits), https://huggingface.co/bartowski/Ling-3.2-air-GGUF, https://huggingface.co/Xylolabs/Ling-3.2-air-GGUF, https://github.com/ggml-org/llama.cpp/issues/33079.
+
+- **Release:** repo created and first commit 2026-11-23; OpenRouter since 2026-11-25.
+- **Params:** HF 127,920,654,544. Card: 124B total, 5.5B active (HF adds MTP layer and vision tower).
+- **Architecture:** same `BailingMoeV3VL` design as Ling-3.0-flash-VL: 42 layers, `layer_group_size` 6 → card "35 KDA + 7 Gated MLA (5:1)", 2 dense layers, 512 experts (8 active) + 1 shared, kv_lora_rank 512, rope 64, `num_nextn_predict_layers` 1.
+- **KV:** MLA 7 × (512 + 64) × 2 = **8,064 B/token**.
+- **Context:** card recipe 262,144; config `text_config` 262,144; on 2026-12-07 the lab added top-level YaRN (factor 4) with `max_position_embeddings` 1,048,576 (commit "Add YaRN rope scaling for 1M context"). The card never states 1M, existing GGUFs predate the change and OpenRouter serves 262K, so the entry uses **262,144**. Switch to 1,048,576 if you prefer the config.
+- **Modalities:** text, image, video. **Thinking:** optional (default on). **Tool use:** yes.
+- **Precision:** FP8; 129,263,339,472 bytes = 8.08 bits/param → `native_bits: 8.2`.
+- **Licence:** "license: mit" in metadata/README; no LICENSE file in the repo.
+- **Local runtime:** bartowski/Ling-3.2-air-GGUF made with mainline b12600, 63 GGUF files + mmproj (bf16/f16); Q4_K_M 80.39 GB, Q8_0 135.63 GB, bf16 255.09 GB. **Affected by issue #33079** (repetition loops after ~5-15K tokens; the issue names bartowski Q4_K_M explicitly; a tester's patched build fixed an AIME run that looped unpatched). bartowski's repo was last changed 2026-11-23, so not re-converted. Xylolabs/Ling-3.2-air-GGUF re-uploaded Q4_K_M on 2026-12-08 but does not say whether it includes the fix. Once PR #33360 merges, GGUFs need re-conversion (or a runtime fix like the diff in #33079). No Ollama page.
+- **Evidence for good_for ("freely licensed, quick, multi-step tasks with tools, fits 128 GB"):** MIT; 5.5B active; AA AutomationBench-AA 60.8% (Qwen3.8 Flash-Next 55.9%), AA-Briefcase 1336; card AutomationBench-AA 61% (from 15.7% for Ling-3.0-flash-VL), Terminal-Bench 4.0 27%; Q4_K_M 80 GB.
+- **Evidence for weak_at ("hard programming problems and expert-level questions"):** AA FrontierCode 2.0 8.1% vs Qwen3.8 Flash-Next 27.1%; HLE-Diamond 10.6% vs 16.3%; AA-Omniscience accuracy 24.0%.
+- **Similar-size check:** reads differently from `qwen3.8-flash-next` (coding, restrictive licence) and `qwen3.5-122b-a10b` (Apache, images/multilingual).
+
+#### `hy4-774b` (Hy4 770B-A49B)
+
+**Sources:** https://huggingface.co/tencent/Hy4 (README, config.json, LICENSE, commits), https://technode.com/2026/11/20/tencent-releases-hy4-model-weights-with-million-token-context/, https://github.com/ggml-org/llama.cpp/pull/33997, https://github.com/ggml-org/llama.cpp/pull/32517, https://github.com/ggml-org/llama.cpp/pull/28127, https://huggingface.co/AngelSlim/Hy4-GGUF, https://huggingface.co/Xylolabs/Hy4-GGUF, https://huggingface.co/ChuckMcSneed/Hy4-GGUF, https://ollama.com/library/hy4 and /tags.
+
+- **When the weights became public: Friday 20 Nov 2026.** HF repo created 2026-10-29 (private); the earliest commit in its history is 2026-11-20 03:05 UTC; TechNode's article of 20 Nov says Tencent released the weights "on Friday", following the hosted launch on 4 Nov (OpenRouter slug `tencent/hy4-20261104`). Xylolabs/Hy4-GGUF was created 2026-11-20. (AngelSlim/Hy4-GGUF shows createdAt 2026-11-16, presumably private until the release.)
+- **Params:** HF 774,434,002,142 (BF16). Card: 770B backbone, 49B active (text) + 1.23B ViT, plus 3.3B DFly2 drafter (770 + 1.23 + 3.3 ≈ 774.5).
+- **Architecture:** 78 layers, all `deepseek_sparse_attention` (Gated DSA with MLA: kv_lora_rank 512, qk_rope 64), IndexCache: 21 "full" indexers, 57 "shared"; 256 experts (8 active) + 1 shared; iHC residual streams.
+- **KV:** MLA 78 × (512 + 64) × 2 = **89,856 B/token**. Indexer keys 21 × 128 × 2 = 5,376 B/token at FP16, not counted.
+- **Context:** 1,048,576 (card, config). **Modalities:** text + image (card "text and image understanding"; adapter also handles video frames; Ollama lists Text, Image). **Thinking:** optional (`reasoning_effort` "no_think" or "high", default high). **Tool use:** yes (hy_v4 parser).
+- **Precision:** BF16, 1,548,929,595,126 bytes (2.0 bytes/param), no override. Tencent also publishes tencent/Hy4-FP8.
+- **Licence:** Tencent Hy License 1.0 (Apache-2.0 text plus §10). §10.2: anyone operating a MaaS business (remote access to inference or fine-tuning with user-supplied inputs/parameters; excludes feature-limited end-user products and pure relaying) needs a separate written licence (email is enough) (a) if worldwide gross revenue exceeds US$50M in any 12 months, or (b) before using it in a product or service with more than 100M MAU. §10.3: purely internal use is exempt. §4: derivative licences may not remove §10. No attribution-in-UI clause, no country exclusions. Note: TechNode's article says "Apache 2.0", which matches the Aug preview but not this LICENSE file. LICENSE is byte-identical in Hy4 and Hy4-flash.
+- **Local runtime:** mainline llama.cpp has `hy_v4` (preview architecture, PR #28127, Sep), but conversion of the final `HYV4VLForConditionalGeneration` checkpoint is only in PR #32517 (closed without merge, superseded by #32960 for flash only) and PR #33997 (open; its author says he will not finish it and calls the model "benchmaxxed", which is anecdote). Xylolabs/Hy4-GGUF (Q8_0 818.5 GB, Q6_K 638.3, Q4_K_M 464.1, IQ3_S 328.0, IQ2_XXS 219.4, mmproj) requires the PR #32517 branch. AngelSlim/Hy4-GGUF (Tencent's compression team, linked from the card "for end-to-end testing") lists IQ2 (309.6 GiB) and STQ1_0 (214.7 GiB, needs an extra patch) plus mmproj; its README also builds from the PR #32517 head. Ollama: `hy4:cloud` only.
+- **Evidence for good_for ("broad general knowledge, very hard programming problems, reads images"):** AA-Omniscience accuracy 50.0% (highest open model, Kimi 48.9%), FrontierCode 2.0 31.2% (highest open), HLE-Diamond 32.7% (second open), CritPt 39% (second open). Card: base MMLU-Pro 73.9, SimpleQA 57.2; finance expert study 3.04/4, first among open models in Tencent's comparison.
+- **Evidence for weak_at ("test version of llama.cpp; confident when it does not know"):** runtime status above; AA-Omniscience non-hallucination 10.9% (Ergo 77.4%, Kimi 62.7%), AA-Omniscience index 5.4.
+- **Uncertain:** whether to keep `gguf_repo` pointing at Xylolabs (more sizes, KL measurements) or AngelSlim (lab-linked, fewer sizes).
+
+#### `hy4-flash` (Hy4 flash 220B-A11B)
+
+**Sources:** https://huggingface.co/tencent/Hy4-flash (README, config.json, LICENSE, commits), https://github.com/ggml-org/llama.cpp/pull/32960, https://github.com/ggml-org/llama.cpp/pull/33644, https://github.com/ggml-org/llama.cpp/pull/33194, llama.cpp master `src/models/hy-v4-flash.cpp` (line ~236), `src/llama-model-loader.cpp` (`lazy_read`), `src/llama-model.cpp` (prefetch for `per_layer_tok_embd`), https://huggingface.co/bartowski/Hy4-flash-GGUF, https://huggingface.co/AngelSlim/Hy4-flash-GGUF, https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.1.
+
+- **Release:** repo created 2026-11-17, commits from 17 Nov 13:19 UTC; OpenRouter since 2026-11-16. `released: 2026-11`.
+- **Params:** HF 220,251,201,958 (BF16). Card: 155.5B backbone + 63.5B Engram (embedding table 63.4B) + 0.43B ViT + 0.85B DFly2. Active: text 11.3B + vision 0.43B (llama.cpp PR rounds to "12B active").
+- **Architecture:** 42 layers: 12 sparse-attention (DSA) + 30 sliding-window (512 tokens) layers, all MLA (kv_lora 512, rope 64); pattern 2 × sparse → 10 × (3 × SWA → sparse). LatentMoE: 512 experts, 16 active + 1 shared. Engram on 4 layers (bigram + trigram, 8 hash heads each, ~10.3M rows per head).
+- **KV:** MLA 12 × (512 + 64) × 2 = **13,824 B/token**. SWA: 30 × 512 × 576 × 2 = 17,694,720 B ≈ 17.7 MB fixed. Compressed indexer key 12 × 128 × 2 / 4 = 768 B/token, not counted. Card: KV is 1/6 of Hy4's (89,856 / 13,824 = 6.5, consistent).
+- **Context:** 1,048,576. **Modalities:** text + image. **Thinking:** optional (`reasoning_effort` "high" default or "no_think"). **Tool use:** yes.
+- **Precision:** BF16 (440,520,833,910 bytes); tencent/Hy4-flash-FP8 also published. No `native_bits`.
+- **Lookup table on SSD → override `params_resident_b: 156.9`** (220.25 − 63.4 table). In llama.cpp master, `hy-v4-flash.cpp` creates the Engram table (`per_layer_token_embd`) with `TENSOR_READ_LAZY`, the same flag used for Gemma 4, Qwen3.8 Flash-Next (`qwen4exp`) and DeepSeek V4.1; the loader maps lazy tensors from the file and reads them on demand ("lazy tensors read on demand from disk ... stay out of RAM"), with batched prefetch for `per_layer_tok_embd`. Lazy mode is AUTO and applies to tensors over 4 GiB when mmap is available. No lab or Unsloth page documents SSD speed for this model, so tokens/s with the table on disk is unmeasured.
+- **Local runtime:** PR #32960 "model : add hy_v4_flash on the DSA iSWA cache" merged 2026-11-25 (text and vision; tested Q2_K_XL; included in v1.1.1). Vision fixes for converted mmproj files were in PR #33194 (closed); bartowski includes mmproj bf16/f16 made with mainline b12843. bartowski Q4_K_M 141.90 GB, IQ1_S 70.90 GB; Engram and some indexer tensors use 32-wide quant types, so sizes are closer together than usual. AngelSlim/Hy4-flash-GGUF (Tencent, "for end-to-end testing") still points to the closed PR #32517 branch; its Q4_K_M ran 48 tok/s decode on an M5 Max 128 GB. External DFly2 drafter support is PR #33656 (open). No Ollama library page (`hy4-flash` → 404).
+- **Licence:** Tencent Hy License 1.0, as for Hy4.
+- **Evidence for good_for ("web research, documents and slides ... low running cost"):** card recommends it for "deep search, document processing, slide creation, simple frontend demos, and computer use"; WorkIndex 42.1 vs 39.7 for Hy4 preview at 1/13 of the cost per task; blind user study 2.79/4 vs 2.81 for Claude Haiku 5.5. AA AutomationBench-AA 61.0%; API $0.07 / $0.281.
+- **Evidence for weak_at ("makes up answers"):** AA-Omniscience non-hallucination 7.6% (the lowest of the models in this update; Ergo 77.4%), AA-Omniscience index −24.7. Card itself recommends Hy4 over flash for long-horizon software engineering (AA Terminal-Bench 4.1 17.2% vs Hy4 37.9%).
+- **Card vs config discrepancy:** card lists Engram layers 1, 11, 21, 31; config `engram_layer_ids` is [2, 12, 22, 32]. Irrelevant for memory.
+
+#### `ernie-5.5-flash-preview` (ERNIE 5.5 Flash Preview): not added (hold)
+
+**Sources:** https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview (README, config.json, LICENSE, safetensors index), https://ernie.baidu.com/release/ernie-5-5-flash-preview/ (dated 11 Nov 2026), https://github.com/ggml-org/llama.cpp/pull/31925, https://github.com/ggml-org/llama.cpp/pull/33875, https://huggingface.co/Xylolabs/ERNIE-5.5-Flash-Preview-GGUF.
+
+- **Release:** blog and API 11 Nov 2026; HF repo created and weights uploaded 2026-11-23.
+- **Params:** HF 299,559,241,286; card 280B total, 14B active. The ~19.5B difference is very likely the DSpark draft head, which the card says is included in the weights and which llama.cpp PR #33875 describes as three full transformer layers (`model.mtp.{0,1,2}`) plus heads; not verified tensor by tensor.
+- **Architecture:** 43 layers (1 dense + 42 MoE); 37 Heavily Compressed Attention (HCA) layers (head dim 512, 1 KV head, one cache entry per 128 tokens, 128-token sliding window) + 6 MLA-DSA layers (kv_lora 512 + rope 64, top-2048 sparse selection); 512 experts, top-10 + 1 shared; latent MoE; mHC.
+- **KV:** 6 × (512 + 64) × 2 = 6,912 + HCA 37 × 2 × 1 × 512 × 2 / 128 = 592 → **7,504 B/token** (upper bound; 7,208 if K and V share one vector as in DeepSeek V4). HCA window: 37 × 128 × 2 × 512 × 2 ≈ 9.7 MB fixed. FP4 indexer keys not counted. Baidu serves with an FP8 KV cache.
+- **Context:** 1,048,576. **Modalities:** text only. **Thinking:** card table "On by default; turn off with enable_thinking: false; reasoning_effort low/medium/high (default high)" → optional (the deployment section also says "always thinks", which contradicts the table). **Tool use:** yes.
+- **Precision:** block-wise FP8 with MXFP4 routed experts (W4A8 quantization-aware training); 165,882,599,176 bytes / 299.56B = 4.43 bits → override `native_bits: 4.4`. FP8 and BF16 repos also exist.
+- **Licence:** LICENSE file is the unmodified Apache-2.0 text (99.5% match with apache.org, only a header line added). The card notes the Base model is under a separate "ERNIE 5.5 Flash Base Model License Agreement".
+- **Local runtime:** not in mainline llama.cpp. PR #31925 (open since 9 Nov) and PR #33875 (open, supersedes it, adds DSpark). Xylolabs GGUFs (MXFP4-BF16 162.2 GB, Q3_K_M 138.5, IQ3_XXS 127.2, Q2_K 108.2, IQ2_XXS 82.8, IQ1_M 73.0) require the PR #31925 branch. No Ollama page.
+- **Evidence for good_for ("quick at multi-step office and tool-using jobs"):** AA AutomationBench-AA 70.6% (third open after Kimi 73.3% and MiniMax M3.1 Flash 72.5%); card MCP-Atlas 84.6, Toolathlon-Verified 75.0, AutomationBench 61.9; AA output speed 164 tok/s; 14B active.
+- **Why hold:** Baidu says "an intermediate checkpoint from post-training ... some capabilities may still fall short" and plans an official release; no merged llama.cpp support. Same treatment as Step 5 Preview last time.
+
+---
+
+#### KV formulas (for the table in "KV cache formulas")
+
+| id | formula | bytes/token |
+|---|---|---|
+| ergo-1.1t | 16 full of 64 × 2 × 8 × 128 × 2 (48 layers 512-token window, ~101 MB fixed) | 65,536 |
+| ling-3.2-flash | MLA 9 × (512 + 64) × 2; 63 KDA layers fixed | 10,368 |
+| ling-3.2-air | MLA 7 × (512 + 64) × 2; 35 KDA layers fixed | 8,064 |
+| hy4-774b | MLA 78 × (512 + 64) × 2 (indexer keys ~5.4 KB not counted) | 89,856 |
+| hy4-flash | MLA 12 sparse layers × (512 + 64) × 2; 30 SWA layers ~17.7 MB fixed | 13,824 |
+| ernie-5.5-flash-preview | MLA 6 × (512 + 64) × 2 + HCA 37 × 2 × 512 × 2 / 128 | 7,504 |
+
+#### Licence table additions
+
+| Licence | Models | What a large company must check |
+|---|---|---|
+| Amazon Ergo Open-Weights License | Amazon Ergo | MaaS businesses above US$20M revenue (12 months) need a separate agreement; Acceptable Use Policy; no training-data reconstruction |
+| Tencent Hy License 1.0 | Hy4, Hy4 flash | MaaS businesses above US$50M revenue (12 months) or with a >100M-MAU product need a licence (email); internal use exempt |
+| MIT (metadata only, no LICENSE file) | Ling 3.2 flash / air | Nothing beyond notices |
+| Apache-2.0 | ERNIE 5.5 Flash Preview | Nothing beyond notices |
+
+#### Prices (checked 2026-12-11)
+
+- Ergo: Bedrock https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html (Global $1.00/$3.00/$0.03; US $1.10/$3.30/$0.033; no in-Region or EU profile). Third party: https://openrouter.ai/api/v1/models/amazon/ergo-1.0/endpoints (Chutes $0.765/$2.385/$0.0256 after a 10% discount; Relace $0.80/$2.50/$0.03 undiscounted; median $1.00/$3.00 over 15 standard listings). Ollama cloud shows $1.10/$0.033/$3.30 (not used).
+- Ling-3.2-flash: lab price $0.075/$0.22/$0.015 from https://artificialanalysis.ai/models/ling-3-2-flash/providers (host InclusionAI; Computrix page is JavaScript only, so second-hand). DeepInfra $0.30/$0.90/$0.06 (FP4) and Makora same (FP8) at https://openrouter.ai/api/v1/models/inclusionai/ling-3.2-flash/endpoints.
+- Ling-3.2-air: Featherless $0.50/$1.00/$0.05 (FP8, US) at https://openrouter.ai/api/v1/models/inclusionai/ling-3.2-air/endpoints; no lab price found.
+- Hy4: Tencent $0.417/$1.2505/$0.021 (50% discount shown; list $0.834/$2.501/$0.042) and Together $0.834/$2.501/$0.042 at https://openrouter.ai/api/v1/models/tencent/hy4/endpoints. Tencent Cloud TokenHub pages need sign-in.
+- Hy4 flash: Tencent, DeepInfra and Fireworks all $0.07/$0.281/$0.003 at https://openrouter.ai/api/v1/models/tencent/hy4-flash/endpoints; Pearl Research $0.05/$0.20/$0.003 (small provider, in note); Fireworks spot $0.035/$0.1405 excluded.
+- ERNIE: Baidu $0.28/$1.13/$0.028 at https://openrouter.ai/api/v1/models/baidu/ernie-5.5-flash-preview/endpoints (only provider).
+- EU/CH: none for any of the six. Checked https://www.ovhcloud.com/en/public-cloud/ai-endpoints/catalog/, the Scaleway public catalogue API, https://cloud.ionos.com/managed/ai-model-hub, https://berget.ai/models, https://regolo.ai/pricing/, https://www.infomaniak.com/en/hosting/ai-services/prices, and OpenRouter provider data-centre lists (`/api/v1/providers`). Nebius Token Factory prices redirect to a sign-in page. No currency conversion was needed.
+
+### Small and mid-size candidates, embeddings and prices (research pass notes)
+
+All facts below were read on 2026-12-11 from the pages and APIs named. Artificial Analysis (AA) values come from the data embedded in https://artificialanalysis.ai/leaderboards/models (Intelligence Index v5.0.2: Terminal-Bench 4.1 replaces 4.0, FrontierCode-AA 2.0 regraded) and the per-model pages.
+
+#### Recommendations at a glance
+
+| Candidate | Verdict | One-line reason |
+|---|---|---|
+| Nanbeige4.3-33B | **add** (`nanbeige4.3-33b`) | AA 20.4, the best open model up to 45B on AA's terminal-agent test; plain Llama design that mainline llama.cpp runs |
+| Mistral Multimodal Embed 1B | **add** (`mistral-multimodal-embed-1b`) | Best photo/video search model up to 4B in Mistral's table, 36 languages, Apache-2.0, EU lab; Python only |
+| MiniCPM5-15B-A2.5B | do not add | AA 10.9, below Nanbeige4.3-3B (14.9) at about 3x the memory; no official Ollama entry |
+| Molmo3 8B / 4B | do not add (watch) | Spatial/3D specialist; its special outputs need Python; Ollama build is Mac-only; research-use guidance |
+| Flint 1.1 (Recursive) | do not add yet (watch) | No independent scores (not on AA); lab's second model in 7 weeks; niche covered by Qwen4 35B-A3B |
+| Microsoft Aion 1.0 Instruct 2.3B | do not add | Still no mainline llama.cpp support (PR open), no Ollama, weak benchmarks |
+| NVIDIA Nemotron 3.5 Rerank 1B | do not add | No GGUF/llama.cpp/Ollama; card lists Linux + NVIDIA GPUs; keep Qwen3 Reranker 0.6B |
+| Tencent WeMM-Embedding-Omni | do not add (watch) | Four days old; GGUFs need Tencent's own runtime and a pinned llama.cpp commit |
+| Aleph Alpha Bienenelfe 1.1 (75B-A3.4B) | outside this pass's size range; added in the same update as `bienenelfe-1.1` | German/English specialist from an EU lab; official GGUF, but llama.cpp needs the open PR #32891 |
+
+No override files: neither recommended model ships compressed or has an SSD lookup table.
+
+---
+
+#### `nanbeige4.3-33b` (Nanbeige4.3 33B)
+
+**Sources**
+- https://huggingface.co/api/models/Nanbeige/Nanbeige4.3-33B (created 2026-10-24, safetensors BF16 33,118,977,024 params, 14 shards, 66.2 GB)
+- https://huggingface.co/Nanbeige/Nanbeige4.3-33B/raw/main/config.json and README.md (model card)
+- https://huggingface.co/api/models/bartowski/Nanbeige_Nanbeige4.3-33B-GGUF (27 .gguf files; Q4_K_M 20.79 GB, Q6_K 29.02 GB, Q8_0 35.20 GB)
+- https://ollama.com/nanbeige (only Nanbeige4.3-3B) and https://ollama.com/search?q=nanbeige (33B only as a community upload `home-rag/nanbeige4.3`, bf16)
+- https://artificialanalysis.ai/models/nanbeige4-3-33b and /providers ("No publicly available API"); leaderboard data (index 20.3566, release date 2026-10-25, 524,288 context)
+- https://huggingface.co/docs/hub/ollama (Ollama can run any GGUF repo with `ollama run hf.co/{user}/{repo}`; picks Q4_K_M by default)
+- Official Nanbeige4.3-33B-FP8 / -INT8 / -INT4 repos (2026-10-31, safetensors for Transformers/vLLM/SGLang; the INT4 card says it was made with quantisation-aware training)
+
+**Architecture.** `LlamaForCausalLM`, 52 layers, hidden 7,168, 56 query heads, 8 KV heads, head_dim 128, no sliding window, rope_theta 1.2e8. Context 524,288 in config and card ("up to 524,288 tokens (512K)").
+
+**KV formula (GQA, every layer grows):** 52 × 2 × 8 × 128 × 2 = **212,992 bytes/token**. That is 6.98 GB at 32K, 27.9 GB at 128K and 111.7 GB at 512K (FP16). This is about 3.3x Qwen3.8 27B (65,536).
+
+**Licence.** README front matter `license: apache-2.0`. The repo has **no LICENSE file** (404; not in the file list), so the entry's licence note says the terms come from the model page. No extra conditions found.
+
+**Modes.** Text in, text out (the chat template tells the model to refuse images/audio). Thinking on by default; `enable_thinking=False` switches it off; `preserve_thinking` recommended for agent/tool work. Tool use via XML (recommended) or JSON tool-call format; the card's vLLM/SGLang commands use the `qwen3_coder` tool parser and `qwen3` reasoning parser.
+
+**Languages.** Card tags `en`, `zh` only. No German or Swedish claim or test.
+
+**Local runtime.** Standard Llama architecture, so mainline llama.cpp and LM Studio load it; bartowski's GGUFs appeared one day after release. No official Nanbeige GGUF; no unsloth, ggml-org or lmstudio-community GGUF exists (HF API returned errors for those repo names). No official Ollama library tag (`ollama_tag: null`), but Ollama can pull the bartowski files from Hugging Face. Not verified: whether llama.cpp parses its XML tool calls correctly.
+
+**Quality index.** 20.4 (AA v5.0.2, one variant only, reasoning), source `artificial-analysis`. AA's page shows it at #4 of 20 in its comparison group and "well above average" among open models of 4B-40B (median 14). AA: "it generated 158k output tokens per task, which is very verbose in comparison to the median of 88.4k"; this backs the UI note that it often thinks at great length.
+
+**Evidence for `good_for`** ("long jobs where it works through the command line and office tools by itself")
+- AA v5.0.2 sub-scores: Terminal-Bench 4.1 **29.3%**, the highest of every open model up to 45B in AA's data (Qwen4 35B A3B 21.2% at xhigh, 11.1% at high; Inkling 2 Mini 5.6%); AutomationBench-AA 53.1%.
+- Lab card, same harness, vs Qwen3.8-27B: Terminal-Bench 2.1 80.9 vs 73.0; Terminal-Bench 4.0 23.8 vs 6.3; DeepSWE 65.5 vs 42.5; Automation Bench 54.2 vs 38.3; JobBench 44.8 vs 34.5; Toolathlon-Verified 70.4 vs 68.5.
+
+**Evidence for `weak_at`** ("knows fewer facts than rivals of its size; mainly English and Chinese")
+- AA-Omniscience accuracy **11.7%** vs Qwen4 35B A3B 19.3% (high), Inkling 2 Mini 20.5%, Gemma 4 31B 19.9%, Muse Glimmer 28.0%.
+- Card language tags: English and Chinese only.
+- Lab table also shows Qwen3.8-27B ahead on SWE-Bench Pro (61.7 vs 60.3) and GDPval (86.4 vs 84.8).
+
+**Tier `strong`** (AA 20.4, under the 27 frontier line). **Strengths** agents, coding, reasoning (GPQA Diamond 89.5, AIME 2026 95.2 on the card).
+
+**How it compares with Qwen4 35B-A3B (added in the same update).** Qwen4 scores higher on AA (22.9 high / 24.7 xhigh), reads about a tenth of the weights per token (3B active), takes images and video and covers many languages. Nanbeige wins on AA's terminal-agent test and is the bigger sibling (teacher) of Nanbeige4.3-3B. I still recommend it as the terminal/agent specialist, but if you want to stay lean, it is the first candidate to drop.
+
+**Uncertainties.** Lab name: the card's contact address is at kanzhun.com; I used "Nanbeige", matching AA's creator name. German/Swedish quality untested. No independent speed figures.
+
+---
+
+#### `mistral-multimodal-embed-1b` (Mistral Multimodal Embed 1B, codename Clipstral)
+
+**Sources**
+- https://huggingface.co/api/models/mistralai/Mistral-Multimodal-Embed-1B (created 2026-11-18; safetensors 1,241,620,225 params, BF16)
+- config.json, README.md, LICENSE (full Apache 2.0 text), sentence_bert_config.json (`truncation: false`), tokenizer_config.json (no real max length)
+- https://mistral.ai/news/mistral-multimodal-embed (dated 30 Nov 2026; "no fixed limit" on text length; 1,024-dim; no Matryoshka mentioned; names no runtimes other than Hugging Face weights)
+- https://huggingface.co/notnotsamuel/mistral-multimodal-embed-1B-GGUF card: "Upstream llama.cpp and Ollama require architecture support to run these files directly" (custom `mistral_contrastive` arch, own Python loader); AtomicChat GGUFs likewise
+- llama.cpp GitHub search: no issue or PR for Clipstral/Mistral Multimodal Embed. Ollama search "clipstral" and "mistral embed": nothing official.
+- XM3600 language list: HF dataset `dinhanhx/crossmodal-3600` tags include `de` and `sv` (36 languages)
+
+**Released** 2026-11 (repo 18 Nov, announcement 30 Nov).
+
+**Architecture.** Dual encoder: text tower 783M (14 layers, hidden 1,792, 14 heads, head_dim 128, causal, RoPE; embedding read at the end-of-sequence token), vision tower 409M (24-layer ViT, hidden 1,024, patch 14, 2x2 merge, native resolution), temporal encoder 50M (4 layers, 16 frames per clip). Shared 1,024-dim output, L2-normalised. `arch_detail` layers/heads describe the text tower.
+
+**`params_active_b` = 1.24.** Both towers are normally loaded (images indexed with the vision tower, queries with the text tower). If the picker wants text-query-only memory, use 0.78.
+
+**`context_max` = null.** The card says the text tower has "no fixed context limit" and truncation is off; config has no position limit. I could not find the caption length used in training, so no number was invented.
+
+**Licence.** Apache-2.0 (LICENSE file read).
+
+**Runtime.** Transformers or Sentence Transformers with `trust_remote_code=True`; tested on CPU (float32) and NVIDIA GPU (bfloat16), transformers 4.57-5.23. No llama.cpp, Ollama, LM Studio, TEI or vLLM support stated or found. `gguf_repo` and `ollama_tag` null.
+
+**Evidence for `good_for`** (Mistral's own 37-benchmark table, models up to 4B)
+- Image retrieval R@1 80.2 (best; EmbeddingGemma 2 75.8, Qwen3-VL-Embedding-2B 77.5); video retrieval 64.0 (best; EmbeddingGemma 2 61.0).
+- Image classification 79.2 and video classification 57.0, both second (PE-Core-G 81.6; Qwen3-VL-Embedding-2B 57.8).
+- XM3600 multilingual retrieval 59.7 R@1 over 36 languages (59.7 on the 35 non-English, 57.8 English). No per-language figure for German or Swedish.
+
+**Evidence for `weak_at`.** Card "Scope": "Documents, OCR-heavy content and code are out of scope for this release"; each input is embedded alone (no joint image + text).
+
+**vs EmbeddingGemma 2 (already listed).** EmbeddingGemma 2 runs in Ollama/llama.cpp and also covers text documents and audio; Clipstral is better for photo and video search per Mistral's table but needs Python. The two read differently in `good_for`/`weak_at`.
+
+**Uncertainties.** All benchmarks are Mistral's own. Long-text behaviour and CPU speed not measured.
+
+---
+
+#### API prices (checked 2026-12-11)
+
+No EUR or CHF prices were needed this round. Had there been any, the conversion would be 1 USD = 0.9099 EUR (ECB, as in pricing.json `fx`).
+
+**`api-qwen4-35b-a3b.json`** (2 offers, no EU offer)
+- Lab: https://www.qwencloud.com/models/qwen4-35b-a3b ($0.06 in, $0.36 out, $0.003 implicit/explicit cache read; Singapore endpoint) and https://www.alibabacloud.com/help/en/model-studio/model-pricing (Singapore International $0.06/$0.36; China (Beijing) and the "Global" scope in Hong Kong, Frankfurt, Virginia and Tokyo $0.057/$0.339). Frankfurt uses the "Global" scope, which does not keep inference in the EU, so it is not an EU offer.
+- Cheapest established third party: DeepInfra $0.06/$0.36, cache $0.003, bf16, via https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b-20261203/endpoints; DeepInfra's own page https://deepinfra.com/Qwen/Qwen4-35B-A3B shows the same. 12 standard OpenRouter listings, median $0.06/$0.36. Cheaper small/new providers (Darkbloom int4 $0.024/$0.144, Chutes fp4 $0.039/$0.29, Venice fp8 $0.04/$0.30) are left out, as in earlier rounds; they are named in the note.
+- EU/CH: none. Checked OVHcloud catalogue page, Scaleway public catalogue API, IONOS AI Model Hub page, Berget models API, Regolo models API, Infomaniak price page, and OpenRouter provider locations (all 14 endpoints US or SG; `/api/v1/providers`).
+
+**`api-nanbeige4.3-3b.json` and `api-nanbeige4.3-33b.json`**: offers `[]`. Neither is on OpenRouter or any Hugging Face inference provider; AA's provider pages say "No API providers are currently available" for both; none of the EU hosts above lists them. A search snippet claimed an AA "Nanbeige API" at $0.00, but the AA pages read today say there is no public API; llmbase.ai shows $0.40/$1.42 while also saying the model is unavailable, so it was not used.
+
+No API file for the embedding model (as instructed).
+
+---
+
+#### Candidates not recommended, with details
+
+**MiniCPM5-15B-A2.5B (OpenBMB, repo 2026-11-18, AA release date 2026-12-03).**
+- HF 15,002,556,640 params (BF16); 28 layers, all full attention with gated output, 32 Q / 2 KV heads, head_dim 128; 160 routed experts, 16 + 1 shared active; context 524,288. KV would be 28 × 2 × 2 × 128 × 2 = 28,672 B/token.
+- Apache-2.0 per card (no LICENSE file). Languages en, zh.
+- Official GGUF `openbmb/MiniCPM5-15B-A2.5B-GGUF` (llama.cpp b12847 or later per card); Ollama only as a community upload (`fabricaai/minicpm5-15b-a2.5b`); the official openbmb Ollama namespace has only MiniCPM5 1B/2B.
+- AA v5.0.2 10.85; AA calls it the top open model under 4B active. Card highlights: CMO 2026 gold (123/126), IMO-ProofBench 64.1, AIME 2026 95.8; vs Qwen3.6-35B-A3B average 64.4 vs 59.9 over 36 benchmarks (lab).
+- Why not: Nanbeige4.3-3B scores 14.9 on AA with about a third of the memory, and Qwen4 35B-A3B (22.9) covers the "fast MoE" slot. Possible reason to revisit: with 2.5B active it should generate faster than the looped Nanbeige4.3-3B (config `num_loops: 2` over 22 layers), which matters on CPU-only 16 GB laptops; not measured. It also knows more facts (AA-Omniscience accuracy 22.9% vs 19.1%).
+
+**Molmo3-8B / Molmo3-4B (Ai2, 2 Dec / 24 Nov).**
+- HF 8.70B / 4.88B params, stored as F32 (35 GB / 20 GB). Built on Qwen3-8B / Qwen3-4B-Instruct-2507 plus SigLIP 2; text context 16,384; English only.
+- Card: Apache 2.0, but "intended for research and educational use" and "trained on third-party datasets that are subject to academic and non-commercial research use only". No LICENSE file.
+- Ollama library has `molmo3:4b` (4.5 GB) and `molmo3:8b` (7.4 GB), but the page says "runs on Mac only for now" and offers plain image Q&A, without its pointing, masks or 3D output. llama.cpp: issue #34191 (open, 9 Dec) offers a community port; nothing merged. Full features need Transformers 5.26+ or Ai2's vLLM plugin.
+- Strength (lab): Depth-Eval 83.0 vs 36.7 for the best open model (Qwen3.8-27B); spatial average 64.9 vs 55.1; general image QA 82.8 (Molmo2-8B 81.7). Card says it does not target coding, tools or agents.
+- Revisit if llama.cpp merges support and the licence guidance is clarified.
+
+**Flint 1.1 (Recursive, 2 Dec).**
+- Lab: Recursive, founded 2025, CEO Richard Socher (ex-Salesforce chief scientist), raised $650M (TechCrunch, 21 Oct 2026). Flint 1.0 (21 Oct) was its first model, so the track record is seven weeks.
+- HF 39,785,287,456 params; 49 layers (14 full attention without position encoding + 35 sliding-window of 513 tokens), 4 KV heads × 128, 256 experts (6 + 1 shared active, about 2.5B active); 262,144 context; text only. KV: 14 × 2 × 4 × 128 × 2 = 28,672 B/token. Apache-2.0 (LICENSE file present).
+- Local support is excellent: ggml-org/Flint-v1.1-GGUF (Q4_K_M 23.39 GB, NVFP4 22.62 GB, Q8_0, BF16), unsloth/flint-v1.1-GGUF, lmstudio-community, Ollama library `flint-1.1` (24 GB). Flint 1.0 has 144.4K Ollama pulls.
+- Claims (Recursive only): Terminal-Bench 2.1 64.5, "SWE-bench Pro v2" 91.5 (Recursive's own variant, not comparable with the SWE-Bench Pro numbers elsewhere), SWE-bench Verified 76.6, MCP-Atlas (filtered) 66.8.
+- Not on Artificial Analysis (no model page; absent from the leaderboard data). Searches found no independent evaluation (benchlm.ai: none yet; techjacksolutions: none). OpenRouter lists only free endpoints.
+- Revisit as soon as AA scores it; it is the strongest "watch" item.
+
+**Microsoft Aion-1.0-Instruct-2.3B (18 Nov).**
+- Unchanged in substance: Microsoft still publishes only BF16 and an ONNX-WebGPU build ("quantized versions to follow"); custom code; 32,768 context; 28 layers (7 full + 21 sliding 2,048), 8 KV heads × 128; MIT.
+- llama.cpp PR #34205 "models: add Aion Instruct support" opened 9 Dec, not merged. Community GGUFs exist but do not run in mainline. No Ollama.
+- Card benchmarks are weak (MMLU-Pro 33.35, GPQA 28.18, IFEval 83.9). Languages: en, de, es, pt, it, fr, zh, ja (no Swedish). Windows release planned "by end of January 2027".
+
+**NVIDIA Nemotron-3.5-Rerank-1B-BF16 (repo 13 Nov; card release 30 Nov).**
+- 1.55B; Ministral 3 3B-based bidirectional cross-encoder with a Pixtral vision encoder; ranks text and page images; 32,768 tokens; tested on 34 text languages including German and Swedish.
+- OpenMDW-1.1 (LICENSE read): permissive, keep notices, rights end if you sue over patents/copyright in the model.
+- Card scores (top 50 from Nemotron-3.5-Embed-1B): ViDoRe V3 text 64.66 vs Qwen3-VL-Reranker-2B 60.11; MIRACL-VISION 72.17 vs 65.25. No comparison with Qwen3-Reranker-0.6B.
+- Runtime: Transformers 5.20, Sentence Transformers 6.1, vLLM 0.32; card lists Linux and NVIDIA Ampere/Hopper/Blackwell. No GGUF (only a community ONNX), no llama.cpp, no Ollama.
+- Verdict: keep `qwen3-reranker-0.6b` as the local default; add Nemotron later only if the picker wants a "reranker for scanned pages on an NVIDIA GPU".
+
+**Tencent WeMM-Embedding-Omni (7 Dec).** Sizes 0.9B, 3B, 5B, 9B, 35B-A3B; Apache-2.0 with third-party components; text, images, visual documents, audio and video; Matryoshka 64-1024. MMEB-v3 overall 58.1 for 0.9B (text 45.6). Official GGUFs need Tencent's WeMM runtime, a pinned llama.cpp commit and PyTorch for media. Languages not stated. Too new and too complex to set up for now.
+
+**Other releases found in the scan (Ollama newest, HF trending, llmcheck.net December roundup, AA release list)**
+- **Aleph Alpha Bienenelfe 1.1** (23 Nov 2026): 75.1B total, 3.44B active MoE; German and English; Apache-2.0; 262,144 native context (up to 1M); 4:1 sliding-window to sparse attention; official GGUF `Aleph-Alpha/Bienenelfe-1.1-GGUF` (its card says llama.cpp cannot load it until PR #32891 merges; still open on 2026-12-11); no Ollama; signatory of the EU GPAI Code of Practice. Community repos call the earlier version "Kolibri-1" (architecture name `Kolibri1_1ForCausalLM`). Added in this update as `bienenelfe-1.1`.
+- **KRAFTON Raon-1 mini** (24 Nov): 28.8B / 4.3B active, Apache-2.0, Korean first (ko, en, ja, zh, es, fr, th; no German or Swedish); the official GGUF repo is access-gated and its card refers to KRAFTON's own llama.cpp and vLLM forks (llmcheck.net says it runs only in oMLX for now); not on AA or Ollama.
+- **Zyphra ZAYA1.5-8B-Diffusion** (9 Dec): 8.8B / 1.3B active, Apache-2.0, diffusion drafting; too new, no llama.cpp support stated.
+- **PrismML Ternary Bonsai 2.5 27B** (24 Nov): a ternary (about 1.6-bit) compression of Qwen3.8-27B, so a derivative; could be mentioned as a compressed option in the Qwen3.8 27B notes.
+- **Black Forest Labs flung-8b** (4 Dec): CC-BY-NC-4.0, excluded.
+- **IBM granite-docling-v2-2b** (23 Nov): document-conversion specialist, not a chat model.
+- **MedGemma 2** (E4B, 26B-A4B, 1 Dec): medical derivative of Gemma 4; in Ollama as `medgemma2`.
+- Fine-tunes and merges ignored: Lumine2 (Qwen3.5-9B), Majorana-1 (Inkling 2 Mini), the many Qwen4 "uncensored/abliterated" repos.
+
+---
+
+#### Surprises and asides
+- AA now marks **Qwen3.8 27B as deprecated** in its release list, and its scored rows no longer appear in the leaderboard data; the 20.1 in models-llm.json stays valid as a 19 Nov reading.
+- Qwen4 35B A3B on AA v5.0.2: Xhigh 24.71, High 22.94, Low 22.83, Non-reasoning 13.69. The entry uses High, its default effort.
+- Nanbeige4.3-3B: AA 14.89; HF 4,169,800,704 params; config `num_loops: 2` over 22 layers with 8 KV heads × 128. llama.cpp gives each loop pass its own cache, so the entry uses 22 × 2 × 2 × 8 × 128 × 2 = 180,224 B/token (90,112 if a runtime shared it).
+- Ollama's library now includes Molmo3 and Flint 1.1 but not Nanbeige4.3-33B or MiniCPM5-15B.
+
+### Licence table additions (2026-12-11)
+
+| Licence | Models | What a large company must check |
+|---|---|---|
+| Apache-2.0 | Qwen4 35B-A3B, Nanbeige4.3 3B and 33B (stated on the model page; no LICENSE file), Bienenelfe 1.1, Mistral Multimodal Embed 1B | Nothing beyond notices |
+| MIT (Hugging Face metadata only; no LICENSE file in either repo) | Ling 3.2 flash and air | Nothing beyond notices |
+| Amazon Ergo Open-Weights License | Amazon Ergo | Model-as-a-service businesses above US$20M revenue in 12 months need a separate agreement; acceptable-use policy; no reconstruction of training data |
+| Tencent Hy License 1.0 | Hy4, Hy4 flash | Model-as-a-service businesses above US$50M revenue in 12 months, or with a product above 100M monthly users, need a licence; internal use exempt |
+
+### Left out this round, and why
+
+- **Baidu ERNIE 5.5 Flash Preview** (280B card / 299.6B HF, 14B active, Apache-2.0, AA 31.3): Baidu calls it an intermediate checkpoint with an official release to follow, and llama.cpp support is still two open PRs. Add when the final version ships or support merges.
+- **OpenBMB MiniCPM5-15B-A2.5B** (AA 10.9): below Nanbeige4.3 3B (14.9) at about three times the memory; possibly faster on CPU-only laptops (not measured).
+- **Recursive Flint 1.1** (40B-A2.5B, Apache-2.0, 2 Dec; excellent local support incl. Ollama `flint-1.1`): no independent scores yet (not on AA); the lab's track record is seven weeks. Strongest "watch" item.
+- **Ai2 Molmo3 4B/8B**: research-and-education guidance on the card, English only, Ollama build Mac-only, no merged llama.cpp support.
+- **Microsoft Aion 1.0 Instruct 2.3B**: llama.cpp PR still open, no Ollama, weak card benchmarks.
+- **NVIDIA Nemotron 3.5 Rerank 1B**: no GGUF/llama.cpp/Ollama; `qwen3-reranker-0.6b` stays the local default.
+- **Tencent WeMM-Embedding-Omni** (7 Dec): needs Tencent's own runtime.
+- **K2 Horizon (IFM)**: released September 2026, outside this update's window; AA 17.8 (375B-A23B) to 2.7 (0.9B).
+- **KRAFTON Raon-1 mini** (Korean first), **Zyphra ZAYA1.5-8B-Diffusion** (too new), **Black Forest Labs flung-8b** (CC-BY-NC), **IBM granite-docling-v2** (document conversion, not chat), **MedGemma 2** (medical derivative of Gemma 4), **NVIDIA Nemotron 3.5 Bolt E2B** (Gemma derivative), **PrismML Ternary Bonsai 2.5 27B** (compression of Qwen3.8 27B).
+- Hugging Face trending in early December is dominated by Qwen4 35B-A3B derivatives ("Uncensored", "abliterated", "OBLITERATED", "Heretic", merges); all excluded.
+- Previously left out and now added: Tencent Hy4-flash (llama.cpp support landed) and Hy4 (open weights published 20 Nov; the August Hy4-preview stays out).
+
+### The landscape in December 2026, in short
+
+- **New top of the open list.** Amazon entered open weights with Ergo (AA 38.0), second only to Kimi K3.1 Pro (46.6). Tencent's Hy4 (34.6), inclusionAI's Ling 3.2 Flash (32.7) and Baidu's ERNIE 5.5 Flash Preview (31.3) follow; DeepSeek, Z.ai, Moonshot, MiniMax and Meta published nothing new since 19 Nov.
+- **Small models jumped.** Qwen4 35B-A3B (22.9) now beats the dense Qwen3.8 27B (20.1) with 3B active parameters, and Nanbeige4.3 3B (14.9) scores more than twice any other model under 5B. Qwen4 moves the n-gram lookup table of Qwen3.8 Flash-Next into a 35B model.
+- **Looped layers** (Inkling 2 Mini, Nanbeige4.3 3B) and **SSD-resident lookup tables** (Qwen4, Hy4 flash, DeepSeek V4.1) are spreading, so stored size, resident size and per-token work now differ a lot.
+- **European options:** Aleph Alpha's Bienenelfe 1.1 (German/English) and Mistral's first multimodal embedder; no new Swedish-specific model.
+- **Runtime caveat:** Hy4 (final) and Bienenelfe 1.1 still need unmerged llama.cpp PRs; Ling 3.x GGUFs with vision made by the standard converter can loop after 5-15K tokens until a llama.cpp fix merges (see the Ling-3.2 notes below).

@@ -174,6 +174,11 @@
    ]
   },
   {
+   "model_id": "nanbeige4.3-3b",
+   "offers": [],
+   "note": "No pay-per-token offer found on 2026-12-11. Not listed on OpenRouter (models API), no Hugging Face inference provider, and Artificial Analysis states 'No API providers are currently available for Nanbeige4.3-3B' (https://artificialanalysis.ai/models/nanbeige4-3-3b/providers). Not offered by OVHcloud, Scaleway, IONOS, Berget, Regolo or Infomaniak. Nanbeige publishes no API price. Released 2026-12-08; use api_size_curve."
+  },
+  {
    "model_id": "qwen3.5-9b",
    "offers": [
     {
@@ -324,39 +329,35 @@
    ]
   },
   {
-   "model_id": "qwen3.6-35b-a3b",
+   "model_id": "qwen4-35b-a3b",
    "offers": [
     {
      "provider": "Alibaba Cloud Model Studio (International)",
-     "in_usd_mtok": 0.375,
-     "out_usd_mtok": 2.25,
-     "cached_in_usd_mtok": null,
+     "in_usd_mtok": 0.06,
+     "out_usd_mtok": 0.36,
+     "cached_in_usd_mtok": 0.003,
      "region": "global",
-     "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
-     "checked": "2026-11-23",
-     "note": "Lab-run API. qwen3.6-35b-a3b, tier 0<Token<=256K, thinking and non-thinking output same price; no free quota. Alibaba Cloud Model Studio, Singapore region, 'International' service deployment scope; USD."
+     "url": "https://www.qwencloud.com/models/qwen4-35b-a3b",
+     "checked": "2026-12-11",
+     "note": "Lab-run API (Qwen Cloud / Alibaba Cloud Model Studio, Singapore endpoint, 'International' service deployment scope), model name qwen4-35b-a3b. Single tier 0<Token<=1M; thinking and non-thinking cost the same; implicit cache hit and explicit cache read $0.003 per MTok (explicit cache creation $0.075 for 5 minutes, $0.12 for 1 hour); batch at 50%; 1M free tokens for 90 days in Singapore. Model Studio pricing page (https://www.alibabacloud.com/help/en/model-studio/model-pricing) lists the same $0.06 / $0.36 for Singapore, and $0.057 / $0.339 for China (Beijing) and for the 'Global' deployment scope in Hong Kong, Germany (Frankfurt), US (Virginia) and Japan (Tokyo). The Frankfurt listing uses the 'Global' scope, which does not keep inference in the EU, so it is not counted as an EU offer. Max input 991K (983K with thinking), max output 128K (256K thinking). USD."
     },
     {
-     "provider": "CoreWeave",
-     "in_usd_mtok": 0.1,
-     "out_usd_mtok": 0.89,
-     "cached_in_usd_mtok": 0.035,
-     "region": "US",
-     "url": "https://openrouter.ai/api/v1/models/qwen/qwen3.6-35b-a3b-20260415/endpoints",
-     "checked": "2026-11-23",
-     "note": "Cheapest established third-party provider found. Per-provider listing on OpenRouter (model qwen/qwen3.6-35b-a3b, endpoint coreweave/fp8, fp8); same price as calling the provider directly via OpenRouter, which adds no per-token markup. Region: OpenRouter lists data centres: US. 5 standard listings on OpenRouter; median $0.1 in / $0.9 out; lowest-priced listing Darkbloom $0.05 / $0.7."
-    },
-    {
-     "provider": "OVHcloud AI Endpoints",
-     "in_usd_mtok": 0.1868,
-     "out_usd_mtok": 1.2639,
-     "cached_in_usd_mtok": null,
-     "region": "EU",
-     "url": "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/catalog/",
-     "checked": "2026-11-23",
-     "note": "Cheapest EU/EEA- or Swiss-hosted offer found. qwen3.6-35b-a3b, EUR 0.17 in / 1.15 out (world-site USD list $0.20/$1.33); served as NVFP4 (nvidia/Qwen3.6-35B-A3B-NVFP4 per catalog), 256k context. OVHcloud AI Endpoints; 'hosted and run in the European Union' per https://www.ovhcloud.com/en/public-cloud/ai-endpoints/; original EUR (catalog 'price' field); the OVH world site also lists a separate USD price."
+     "provider": "DeepInfra",
+     "in_usd_mtok": 0.06,
+     "out_usd_mtok": 0.36,
+     "cached_in_usd_mtok": 0.003,
+     "region": "global",
+     "url": "https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b-20261203/endpoints",
+     "checked": "2026-12-11",
+     "note": "Cheapest established third-party provider found (ties with the lab price). Per-provider listing on OpenRouter (model qwen/qwen4-35b-a3b, endpoint deepinfra/bf16, bf16, 1M context); same price as calling the provider directly via OpenRouter, which adds no per-token markup; DeepInfra's own model page (https://deepinfra.com/Qwen/Qwen4-35B-A3B) also shows $0.06 in / $0.36 out. Uptime last day 94.6%. Region: data-centre location not listed; company based in US. 12 standard listings on OpenRouter (flex and fast tiers excluded); median $0.06 in / $0.36 out; Modal, Featherless, io.net, Prime Intellect, Morph and AkashML charge the same. Lower-priced listings from small or new providers: Darkbloom int4 $0.024 / $0.144 (uptime 95.7%), Chutes fp4 $0.039 / $0.29, Venice fp8 $0.04 / $0.30 (no cache price, 500K context), Makora fp4 $0.06 / $0.35."
     }
-   ]
+   ],
+   "note": "No EU- or Swiss-hosted offer found on 2026-12-11: not listed by OVHcloud AI Endpoints, Scaleway Generative APIs (public catalogue API), IONOS AI Model Hub, Berget AI (models API), Regolo.ai (models API) or Infomaniak AI Services, and none of the 14 OpenRouter endpoints is in the EU (all US or Singapore). Alibaba's Frankfurt region sells it only under the 'Global' scope (see lab offer note). Model released 2026-12-04, so prices may still move."
+  },
+  {
+   "model_id": "nanbeige4.3-33b",
+   "offers": [],
+   "note": "No pay-per-token offer found on 2026-12-11. Not listed on OpenRouter (models API), no Hugging Face inference provider, and Artificial Analysis states 'No API providers are currently available for Nanbeige4.3-33B' and 'No publicly available API' (https://artificialanalysis.ai/models/nanbeige4-3-33b/providers). Not offered by OVHcloud, Scaleway, IONOS, Berget, Regolo or Infomaniak. Third-party aggregator pages showing a price (e.g. llmbase.ai $0.40 / $1.42, while also saying it is not available) were not used. Use api_size_curve."
   },
   {
    "model_id": "gemma-4-31b",
@@ -590,6 +591,22 @@
    ]
   },
   {
+   "model_id": "ling-3.2-air",
+   "offers": [
+    {
+     "provider": "Featherless",
+     "in_usd_mtok": 0.5,
+     "out_usd_mtok": 1,
+     "cached_in_usd_mtok": 0.05,
+     "region": "US",
+     "url": "https://openrouter.ai/api/v1/models/inclusionai/ling-3.2-air/endpoints",
+     "checked": "2026-12-11",
+     "note": "Only per-token offer found, so also the cheapest. Per-provider listing on OpenRouter (model inclusionai/ling-3.2-air, endpoint featherless/fp8, fp8, 262K context, 32K max output); same price as calling the provider directly via OpenRouter, which adds no per-token markup. Region: OpenRouter lists data centres: US. Expensive for a model with 5.5B active parameters."
+    }
+   ],
+   "note": "No lab-run API found for Ling-3.2-air (Artificial Analysis lists no price for it; OpenRouter has one provider, listed since 2026-11-25). No EU- or Swiss-hosted offer found (OVHcloud, Scaleway, IONOS, Berget, Regolo, Infomaniak checked)."
+  },
+  {
    "model_id": "gpt-oss-120b",
    "offers": [
     {
@@ -731,6 +748,22 @@
    ]
   },
   {
+   "model_id": "bienenelfe-1.1",
+   "offers": [
+    {
+     "provider": "STACKIT AI Model Serving",
+     "in_usd_mtok": 0.4946,
+     "out_usd_mtok": 0.7144,
+     "cached_in_usd_mtok": null,
+     "region": "EU",
+     "url": "https://stackit.com/en/products/data-ai/stackit-ai-model-serving",
+     "checked": "2026-12-11",
+     "note": "Cheapest EU/EEA- or Swiss-hosted offer found, and the only per-token offer. Listed as 'Aleph Alpha Kolibri 1.1', Chat, region EU01 (Germany), EUR 0.45 in / 0.65 out per 1M tokens (SKU Model Serving-llm-standard-plus-EU01), converted at 1 USD = 0.9099 EUR; VAT status not stated on the page. The Hugging Face repo's architecture is named kolibri1_1 and third-party pages describe Kolibri 1.1 with the same release date (23 Nov 2026), size and claims, so it is taken to be the same model; Aleph Alpha's own pages call it Bienenelfe 1.1 and do not confirm the other name."
+    }
+   ],
+   "note": "No lab-run pay-per-token API found (Aleph Alpha's blog names none; its PhariaAI platform is sold per contract). Not listed on OpenRouter (models API, 2026-12-11) and not offered by OVHcloud, IONOS, Berget, Regolo or Scaleway."
+  },
+  {
    "model_id": "step-3.7-flash",
    "offers": [
     {
@@ -754,6 +787,32 @@
      "note": "Cheapest established third-party provider found. Per-provider listing on OpenRouter (model stepfun/step-3.7-flash, endpoint novita/fp8, fp8); same price as calling the provider directly via OpenRouter, which adds no per-token markup. Region: data-centre location not listed; company based in US. 2 standard listings on OpenRouter; median $0.2 in / $1.15 out; lowest-priced listing Novita $0.2 / $1.15."
     }
    ]
+  },
+  {
+   "model_id": "hy4-flash",
+   "offers": [
+    {
+     "provider": "Tencent (official API)",
+     "in_usd_mtok": 0.07,
+     "out_usd_mtok": 0.281,
+     "cached_in_usd_mtok": 0.003,
+     "region": "global",
+     "url": "https://openrouter.ai/api/v1/models/tencent/hy4-flash/endpoints",
+     "checked": "2026-12-11",
+     "note": "Lab-run API. Per-provider listing on OpenRouter (model tencent/hy4-flash, endpoint tencent/fp8, fp8, 64K max output); same price as calling the provider directly via OpenRouter, which adds no per-token markup. No discount shown. Region: OpenRouter lists data centres: SG."
+    },
+    {
+     "provider": "DeepInfra",
+     "in_usd_mtok": 0.07,
+     "out_usd_mtok": 0.281,
+     "cached_in_usd_mtok": 0.003,
+     "region": "global",
+     "url": "https://openrouter.ai/api/v1/models/tencent/hy4-flash/endpoints",
+     "checked": "2026-12-11",
+     "note": "Cheapest established third-party provider found. Per-provider listing on OpenRouter (model tencent/hy4-flash, endpoint deepinfra/fp8, fp8, 1M context); same price as calling the provider directly via OpenRouter, which adds no per-token markup. Region: data-centre location not listed; company based in US. 4 standard listings on OpenRouter; median $0.07 in / $0.281 out; Fireworks charges the same; lowest-priced listing Pearl Research $0.05 / $0.20 / $0.003 (small provider, data centres in US, DE, CZ, ES, SE, AU, IL); Fireworks 'spot' tier ($0.035 / $0.1405) excluded."
+    }
+   ],
+   "note": "No EU- or Swiss-hosted offer found (OVHcloud, Scaleway, IONOS, Berget, Regolo, Infomaniak checked; Pearl Research has some EU data centres but no EU-only promise)."
   },
   {
    "model_id": "minimax-m3.1-flash",
@@ -937,30 +996,30 @@
    "note": "DeepSeek's own pricing page reset the connection, so the DeepSeek price is its listing on OpenRouter. Alibaba resells this model at $0.30 / $1.20 peak and half price off-peak."
   },
   {
-   "model_id": "ling-3.1-flash-1019",
+   "model_id": "ling-3.2-flash",
    "offers": [
     {
-     "provider": "Ant Digital",
+     "provider": "inclusionAI (lab API)",
      "in_usd_mtok": 0.075,
-     "out_usd_mtok": 0.225,
+     "out_usd_mtok": 0.22,
      "cached_in_usd_mtok": 0.015,
-     "region": "global",
-     "url": "https://openrouter.ai/api/v1/models/inclusionai/ling-3.1-flash-20261002/endpoints",
-     "checked": "2026-11-23",
-     "note": "Lab-run API. Per-provider listing on OpenRouter (model inclusionai/ling-3.1-flash, endpoint antdigital/fp8, fp8); same price as calling the provider directly via OpenRouter, which adds no per-token markup. Region: OpenRouter lists data centres: SG, MY."
+     "region": "CN",
+     "url": "https://artificialanalysis.ai/models/ling-3-2-flash/providers",
+     "checked": "2026-12-11",
+     "note": "Lab-run API (host InclusionAI, API model id Ling-3.2-flash) as listed by Artificial Analysis: input $0.075, output $0.22, cache hit $0.015 per MTok. The lab's own console (Computrix, linked from the model card) could not be read without JavaScript, so this price is second-hand; not listed on OpenRouter. Hosting region not stated."
     },
     {
-     "provider": "Novita",
-     "in_usd_mtok": 0.06,
-     "out_usd_mtok": 0.18,
-     "cached_in_usd_mtok": 0.012,
+     "provider": "DeepInfra",
+     "in_usd_mtok": 0.3,
+     "out_usd_mtok": 0.9,
+     "cached_in_usd_mtok": 0.06,
      "region": "global",
-     "url": "https://openrouter.ai/api/v1/models/inclusionai/ling-3.1-flash-20261002/endpoints",
-     "checked": "2026-11-23",
-     "note": "Cheapest established third-party provider found. Per-provider listing on OpenRouter (model inclusionai/ling-3.1-flash, endpoint novita); same price as calling the provider directly via OpenRouter, which adds no per-token markup. Region: data-centre location not listed; company based in US. 2 standard listings on OpenRouter; median $0.0675 in / $0.2025 out; lowest-priced listing Novita $0.06 / $0.18."
+     "url": "https://openrouter.ai/api/v1/models/inclusionai/ling-3.2-flash/endpoints",
+     "checked": "2026-12-11",
+     "note": "Cheapest established third-party provider found. Per-provider listing on OpenRouter (model inclusionai/ling-3.2-flash, endpoint deepinfra/fp4, fp4, 262K context); same price as calling the provider directly via OpenRouter, which adds no per-token markup. Region: data-centre location not listed; company based in US. 2 standard listings on OpenRouter, both $0.30 / $0.90 / $0.06 (Makora runs FP8 with 1M context)."
     }
    ],
-   "note": "OpenRouter lists inclusionai/ling-3.1-flash (Hugging Face id inclusionAI/Ling-3.1-flash, added 2026-10-02); it may serve an earlier revision than the 1019 checkpoint."
+   "note": "OpenRouter has listed inclusionai/ling-3.2-flash (Hugging Face id inclusionAI/Ling-3.2-flash) since 2026-11-13, before the open weights appeared on 2026-12-07. No EU- or Swiss-hosted offer found (OVHcloud, Scaleway, IONOS, Berget, Regolo, Infomaniak checked; no EU-only OpenRouter endpoint)."
   },
   {
    "model_id": "glm-5.3",
@@ -996,6 +1055,32 @@
      "note": "Cheapest EU/EEA- or Swiss-hosted offer found. Per-provider listing on OpenRouter (model z-ai/glm-5.3, endpoint inceptron/fp4, fp4); same price as calling the provider directly via OpenRouter, which adds no per-token markup. Region: OpenRouter lists data centres: FI."
     }
    ]
+  },
+  {
+   "model_id": "hy4-774b",
+   "offers": [
+    {
+     "provider": "Tencent (official API)",
+     "in_usd_mtok": 0.417,
+     "out_usd_mtok": 1.2505,
+     "cached_in_usd_mtok": 0.021,
+     "region": "global",
+     "url": "https://openrouter.ai/api/v1/models/tencent/hy4/endpoints",
+     "checked": "2026-12-11",
+     "note": "Lab-run API. Per-provider listing on OpenRouter (model tencent/hy4, endpoint tencent/fp4, fp4, 64K max output); same price as calling the provider directly via OpenRouter, which adds no per-token markup. The listed price includes a 50% discount shown by OpenRouter (undiscounted $0.834 / $2.501 / $0.042, the same as Artificial Analysis lists for Tencent); end date not shown on OpenRouter. Tencent Cloud's TokenHub price page needs sign-in. Region: OpenRouter lists data centres: SG."
+    },
+    {
+     "provider": "Together AI",
+     "in_usd_mtok": 0.834,
+     "out_usd_mtok": 2.501,
+     "cached_in_usd_mtok": 0.042,
+     "region": "global",
+     "url": "https://openrouter.ai/api/v1/models/tencent/hy4/endpoints",
+     "checked": "2026-12-11",
+     "note": "Cheapest established third-party provider found. Per-provider listing on OpenRouter (model tencent/hy4, endpoint together); same price as calling the provider directly via OpenRouter, which adds no per-token markup. Region: data-centre location not listed; company based in US. 3 standard listings on OpenRouter; median $0.834 in / $2.501 out; DeepInfra charges the same but its endpoint showed 0% uptime in the last 30 minutes when checked."
+    }
+   ],
+   "note": "OpenRouter has listed tencent/hy4 since 2026-11-04 (hosted launch); open weights followed on 2026-11-20. No EU- or Swiss-hosted offer found (OVHcloud, Scaleway, IONOS, Berget, Regolo, Infomaniak checked; no EU-only OpenRouter endpoint)."
   },
   {
    "model_id": "muse-spark-open-816b-a42b",
@@ -1071,6 +1156,32 @@
      "note": "Cheapest EU/EEA- or Swiss-hosted offer found. Mistral Large 4. Mistral EU endpoint api.eu.mistral.ai, 'multiple data centers in EU and EFTA countries'; price computed as 1.1x list (10% regional upcharge on input, output and cached reads per the regional-inference page); Batch, Agents and Files API not available on regional endpoints; the page does not list per-model EU availability (OpenRouter shows a mistral/eu endpoint for this model)."
     }
    ]
+  },
+  {
+   "model_id": "ergo-1.1t",
+   "offers": [
+    {
+     "provider": "Amazon Bedrock (official API)",
+     "in_usd_mtok": 1,
+     "out_usd_mtok": 3,
+     "cached_in_usd_mtok": 0.03,
+     "region": "global",
+     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html",
+     "checked": "2026-12-11",
+     "note": "Lab-run API. Amazon Ergo-1.0, Global cross-Region inference (Standard tier): input $1.00, output $3.00, cache read $0.03, cache write (30-minute TTL) $1.25 per MTok; US Geo cross-Region profile costs $1.10 / $3.30 / $0.033. Available only through US Geo and Global cross-Region inference (no in-Region and no EU-only profile; calls from EU Regions use the Global profile, which may run anywhere). Flex and Batch tiers listed at the same rate. Same Global price on OpenRouter (endpoint amazon-bedrock/global)."
+    },
+    {
+     "provider": "Chutes",
+     "in_usd_mtok": 0.765,
+     "out_usd_mtok": 2.385,
+     "cached_in_usd_mtok": 0.0256,
+     "region": "global",
+     "url": "https://openrouter.ai/api/v1/models/amazon/ergo-1.0/endpoints",
+     "checked": "2026-12-11",
+     "note": "Cheapest established third-party provider found. Per-provider listing on OpenRouter (model amazon/ergo-1.0, endpoint chutes/mxfp4, mxfp4); same price as calling the provider directly via OpenRouter, which adds no per-token markup. The listed price includes a 10% discount shown by OpenRouter (undiscounted $0.85 / $2.65); end date not shown. Region: data-centre location not listed; company based in US. 15 standard listings on OpenRouter; median $1.00 in / $3.00 out; cheapest without a discount Relace $0.80 / $2.50 / $0.03."
+    }
+   ],
+   "note": "No EU- or Swiss-hosted offer found: Bedrock offers Ergo only through Global or US cross-Region inference, OpenRouter lists no EU-only endpoint (Doubleword and others are multi-region), and the OVHcloud, Scaleway, IONOS, Berget, Regolo and Infomaniak catalogues checked on 2026-12-11 do not list it (Nebius's price page requires sign-in)."
   },
   {
    "model_id": "kimi-k2.7-code",
@@ -3758,6 +3869,22 @@
  ],
  "media_api": [
   {
+   "model_id": "ming-image-0.2-design",
+   "offers": [
+    {
+     "provider": "DeepInfra",
+     "unit": "image",
+     "usd_per_unit": 0.01,
+     "unit_detail": "1024x1024 (resolution \"1K\"), 12 steps",
+     "region": "global",
+     "url": "https://deepinfra.com/inclusionAI/Ming-Image-0.2-Design",
+     "checked": "2026-12-11",
+     "note": "Model inclusionAI/Ming-Image-0.2-Design. Price formula on the page: $0.01 x (width/1024) x (height/1024) x (steps/12), confirmed by DeepInfra's models API (1 cent per image unit). The API's default resolution is 2K (2048x2048), which costs $0.04; pass resolution \"1K\" for $0.01. About $0.0095 per megapixel."
+    }
+   ],
+   "note": "No API from inclusionAI or Ant Group found, and Artificial Analysis still lists the price as 'Coming soon'. ModelsLab lists it at $0.0047 per image but only with a subscription ($149 a month plan), so it is not counted. Not offered by fal.ai, Replicate, Runware, WaveSpeed, Together AI or SiliconFlow (international site); OpenRouter and Novita list only the older 0.1 version. No EU-hosted offer found."
+  },
+  {
    "model_id": "minimax-h3-image",
    "offers": [
     {
@@ -3937,40 +4064,50 @@
    "note": "WaveSpeed (wavespeed-ai/krea-v2/turbo) charges $0.012 at 1K and $0.024 at 2K."
   },
   {
-   "model_id": "ideogram-4",
+   "model_id": "ideogram-4.6-dev",
    "offers": [
     {
      "provider": "Ideogram",
      "unit": "image",
      "usd_per_unit": 0.06,
-     "unit_detail": "Default speed, up to 2K",
+     "unit_detail": "Medium quality (default), 1K or 2K, generate or Precise Edit",
      "region": "global",
-     "url": "https://ideogram.ai/features/api-pricing",
-     "checked": "2026-11-23",
-     "note": "Ideogram 4.0 on Ideogram's own API: Turbo $0.03, Default $0.06, Quality $0.10 per image. Ideogram says 4.0 is available as open weights and through the API, but its licensing page lists the public weights as quantized, so the API may run a full-precision version. The API includes commercial rights; the public weights are non-commercial unless a separate licence is bought."
+     "url": "https://ideogram.ai/pricing/?pricing_tab=api",
+     "checked": "2026-12-11",
+     "note": "Ideogram 4.6 on Ideogram's own API. Generate: very low $0.008, low $0.03, medium $0.06, high $0.10 per image up to 2K; 4K costs $0.06 / $0.12 / $0.20. Edits with source images and Precise Edit: high $0.22 up to 2K; 4K medium $0.20, high $0.60. This is the hosted model, not the open Dev weights; Ideogram says the hosted service adds processing that is not in the download."
     },
     {
      "provider": "fal.ai",
-     "unit": "megapixel",
-     "usd_per_unit": 0.015,
-     "unit_detail": "per output megapixel, BALANCED mode (default)",
+     "unit": "image",
+     "usd_per_unit": 0.06,
+     "unit_detail": "medium quality (default), 2K or below",
      "region": "global",
-     "url": "https://fal.ai/models/ideogram/v4",
-     "checked": "2026-11-23",
-     "note": "Endpoint ideogram/v4, which fal labels V4.0q. TURBO $0.0075 per MP, BALANCED $0.015, QUALITY $0.025; a 2048x2048 image costs $0.03, $0.06 or $0.10. Prompt expansion is on by default and adds an unstated fee unless set to None."
+     "url": "https://fal.ai/models/ideogram/v4.6",
+     "checked": "2026-12-11",
+     "note": "Endpoints ideogram/v4.6 and ideogram/v4.6/edit, passed through to Ideogram's API (marked as a partner API on the page), so same prices as Ideogram: very low $0.008, low $0.03, high $0.10 (edit high $0.22). Prompt expansion is on by default; no extra fee is listed."
+    },
+    {
+     "provider": "Replicate",
+     "unit": "image",
+     "usd_per_unit": 0.06,
+     "unit_detail": "medium quality, 2K tier (covers 1024x1024)",
+     "region": "global",
+     "url": "https://replicate.com/ideogram-ai/ideogram-4-6",
+     "checked": "2026-12-11",
+     "note": "Official model ideogram-ai/ideogram-4-6 (and ideogram-ai/ideogram-4-6-precise-edit at the same medium price); runs on CPU hardware, so it forwards to Ideogram's API. Low $0.03, high $0.10 (with source images $0.22); 4K $0.06 / $0.12 / $0.20."
     },
     {
      "provider": "Runware",
      "unit": "image",
      "usd_per_unit": 0.06,
-     "unit_detail": "Default quality",
+     "unit_detail": "Medium, up to 2K (4.19 MP)",
      "region": "global",
-     "url": "https://runware.ai/models/ideogram-4-0q",
-     "checked": "2026-11-23",
-     "note": "Model ideogram:4@q, described as the quantized open-weight Ideogram 4 model. Turbo $0.03, Default $0.06, Quality $0.10 per image, same as Ideogram's API."
+     "url": "https://runware.ai/models/ideogram-4-6",
+     "checked": "2026-12-11",
+     "note": "Model ideogram:4.6@0 (the hosted API model); Precise Edit (ideogram:4.6@precise-edit) also $0.06 at medium. Same rates as Ideogram's own API."
     }
    ],
-   "note": "Also on Together AI (ideogram/ideogram-4.0, $0.06+ per image, estimate) and Replicate (ideogram-ai/ideogram-v4-balanced $0.06, -quality $0.10). The open weights are under a non-commercial licence."
+   "note": "No host serves the open Dev weights yet at a verifiable public price. Runware has an unlisted page for 'Ideogram 4.6 Dev', which it calls the open-weights version, with $0.02 per 1K and $0.04 per 2K image in the page data and a release date of 12 December 2026 (https://runware.ai/models/ideogram-4-6-dev); recheck after launch. News articles (Unite.AI, OrcaRouter) say Tenstorrent runs the Dev weights in Tenstorrent Console for $0.03 per 1K/2K image and $0.06 at 4K; Tenstorrent's own announcement page could not be read (HTTP 429). The licence says offering the model as an online service needs a separate agreement with Ideogram. WaveSpeed (ideogram-ai/ideogram-v4.6, $0.06 at 1k medium) and Segmind (about 6% above Ideogram) also resell the hosted model. Not offered by Together AI, DeepInfra or OpenRouter. No EU-hosted offer found."
   },
   {
    "model_id": "z-image-turbo",
@@ -4630,6 +4767,38 @@
     }
    ],
    "note": "The model card names build.nvidia.com as a release channel, but NVIDIA publishes no per-minute price. Together AI's 'NVIDIA Nemotron 3.5 ASR' is the separate 0.6B streaming model (nvidia/nemotron-3.5-asr-streaming-0.6b), not this one. No EU-hosted offer found."
+  },
+  {
+   "model_id": "cohere-transcribe-2.0",
+   "offers": [
+    {
+     "provider": "OpenRouter (served by Cohere)",
+     "unit": "audio_minute",
+     "usd_per_unit": 0.0015,
+     "unit_detail": "per minute of input audio, billed per second ($0.000025 per second)",
+     "region": "global",
+     "url": "https://openrouter.ai/cohere/transcribe-2",
+     "checked": "2026-12-11",
+     "note": "OpenRouter model cohere/transcribe-2 (version 20261207); the only provider is Cohere. $0.000025 per second x 60 = $0.0015 per minute, $0.09 per hour (OpenRouter models API). Cohere's launch blog names OpenRouter at the same price."
+    }
+   ],
+   "note": "Cohere's own API offers Transcribe 2 only as a free, rate-limited trial (20 requests a minute, 1,000 a month); for production Cohere sells dedicated Model Vault hosting from $3.75 per hour per instance (cohere.com/pricing; docs.cohere.com/docs/transcribe), not a per-minute price. Model Vault has an EU region, but Cohere documents Transcribe 2 on H100 GPUs and the EU region only for models on B200 or L4 GPUs, so no EU offer is confirmed. fal.ai's fal-ai/cohere-transcribe is the older 03-2026 model. Not offered by DeepInfra, Together AI, Groq, Fireworks, Cloudflare Workers AI, Replicate, OVHcloud, Scaleway, IONOS or Berget AI."
+  },
+  {
+   "model_id": "cohere-transcribe-2.0-nano",
+   "offers": [
+    {
+     "provider": "OpenRouter (served by Cohere)",
+     "unit": "audio_minute",
+     "usd_per_unit": 0.0004998,
+     "unit_detail": "per minute of input audio, billed per second ($0.00000833 per second)",
+     "region": "global",
+     "url": "https://openrouter.ai/cohere/transcribe-2-nano",
+     "checked": "2026-12-11",
+     "note": "OpenRouter model cohere/transcribe-2-nano (version 20261207); the only provider is Cohere. $0.00000833 per second x 60 = $0.0004998 per minute, about $0.03 per hour (OpenRouter models API; the page rounds to $0.000008 per second). Cohere's launch blog names OpenRouter at the same price."
+    }
+   ],
+   "note": "Same situation as the full model: Cohere's own API is a free, rate-limited trial, production use is dedicated Model Vault hosting priced per hour, and no EU-hosted offer is documented. Not offered by DeepInfra, Together AI, Groq, Fireworks, Cloudflare Workers AI, Replicate or the EU hosts checked (OVHcloud, Scaleway, IONOS, Berget AI)."
   }
  ],
  "media_closed": [

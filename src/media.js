@@ -213,7 +213,7 @@
 
   // also flag region bans ("Not licensed in the EU ...") and revenue caps, which matter to most readers here
   // permissive licences (Apache, MIT, BSD, OpenMDW) have no business limits; anything else gets the tag, and so does any note that says a region or use is excluded
-  const restricted = m => !/^(apache|mit|bsd|openmdw|cc0)/i.test(m.license || '') || /not licensed|no rights/i.test(m.license_note || '');
+  const restricted = m => !/^(apache|mit\b|bsd|openmdw|cc0)/i.test(m.license || '') || /not licensed|no rights/i.test(m.license_note || '');
 
   /* status: shape + word + colour (RISE .status) */
   const ST_CLS = { great: 'is-ok', ok: 'is-warn', slow: 'is-warn', no: 'is-bad' };

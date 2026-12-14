@@ -438,3 +438,52 @@ Three sizes per kind, in the page's units: pictures, 5-second clips, hours of sp
   - **B300 per-GPU memory:** Verda and AWS state 268 GB/GiB, not 288.
   - **Ryzen AI Max+ 395:** `approx_price_usd` ($3,300, Jul 2026) is below today's in-stock 128 GB prices ($3,499.99-3,999.99).
 - **Apple memory options:** no memory size that Apple sells is missing from `hardware.json` (checked for Mac mini, MacBook Air, MacBook Pro and Mac Studio).
+
+## Update 2026-12-11 (model update: new and removed models)
+
+Only `api_open` and `media_api` changed, for the models added to or removed from `models-llm.json` and `models-media.json` on 2026-12-11. All other sections (fx, electricity, GPU rental, closed APIs, subscriptions, hardware, usage profiles) are unchanged and still date from 2026-11-23, so `meta.as_of` was left at 2026-11-23. Every new offer has `checked: "2026-12-11"`. Offers were picked as before: the lab's own API, the cheapest established third-party provider (flex, batch, priority, fast and spot tiers excluded; small or new providers quoted in the note only), and the cheapest EU- or Swiss-hosted offer. EUR was converted at the file's rate, 1 USD = 0.9099 EUR.
+
+**Counts.** `api_open`: 56 models, 41 with offers, 88 offers (was 49 / 36 / 81). `media_api`: 37 models, 29 with offers, 72 offers (was 34 / 26 / 68).
+
+**Removed.** `api_open`: `qwen3.6-35b-a3b` (replaced by Qwen4 35B-A3B) and `ling-3.1-flash-1019` (replaced by Ling-3.2-flash). `media_api`: `ideogram-4` (replaced by Ideogram 4.6 Dev).
+
+### api_open: new entries
+
+| model | offers (USD per MTok in / out / cached in) | sources |
+|---|---|---|
+| `qwen4-35b-a3b` | Alibaba Model Studio / Qwen Cloud (International, Singapore) 0.06 / 0.36 / 0.003; DeepInfra 0.06 / 0.36 / 0.003 (bf16) | https://www.qwencloud.com/models/qwen4-35b-a3b, https://www.alibabacloud.com/help/en/model-studio/model-pricing, https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b-20261203/endpoints, https://deepinfra.com/Qwen/Qwen4-35B-A3B |
+| `nanbeige4.3-3b` | none | not on OpenRouter or any Hugging Face inference provider; https://artificialanalysis.ai/models/nanbeige4-3-3b/providers says no API providers |
+| `nanbeige4.3-33b` | none | same; https://artificialanalysis.ai/models/nanbeige4-3-33b/providers |
+| `ling-3.2-air` | Featherless 0.50 / 1.00 / 0.05 (fp8, US; only offer) | https://openrouter.ai/api/v1/models/inclusionai/ling-3.2-air/endpoints |
+| `bienenelfe-1.1` | STACKIT AI Model Serving (EU01, Germany) 0.4946 / 0.7144 / null (EUR 0.45 / 0.65, listed as "Aleph Alpha Kolibri 1.1"; VAT status not stated) | https://stackit.com/en/products/data-ai/stackit-ai-model-serving |
+| `hy4-flash` | Tencent 0.07 / 0.281 / 0.003 (fp8); DeepInfra 0.07 / 0.281 / 0.003 | https://openrouter.ai/api/v1/models/tencent/hy4-flash/endpoints |
+| `ling-3.2-flash` | inclusionAI 0.075 / 0.22 / 0.015 (second-hand, via Artificial Analysis; the lab's console needs JavaScript); DeepInfra 0.30 / 0.90 / 0.06 (fp4) | https://artificialanalysis.ai/models/ling-3-2-flash/providers, https://openrouter.ai/api/v1/models/inclusionai/ling-3.2-flash/endpoints |
+| `hy4-774b` | Tencent 0.417 / 1.2505 / 0.021 (50% discount shown on OpenRouter, no end date; list 0.834 / 2.501 / 0.042); Together AI 0.834 / 2.501 / 0.042 | https://openrouter.ai/api/v1/models/tencent/hy4/endpoints |
+| `ergo-1.1t` | Amazon Bedrock (Global cross-Region) 1.00 / 3.00 / 0.03 (US Geo 1.10 / 3.30 / 0.033); Chutes 0.765 / 2.385 / 0.0256 (mxfp4, after a 10% discount shown on OpenRouter) | https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html, https://openrouter.ai/api/v1/models/amazon/ergo-1.0/endpoints |
+
+The embedding model `mistral-multimodal-embed-1b` has no `api_open` entry, like the other embedders.
+
+**Points to know.**
+- **Qwen4 35B-A3B is cheap to rent:** $0.06 / $0.36, against $0.375 / $2.25 for the Qwen3.6 35B-A3B lab price it replaces. Twelve standard OpenRouter listings share the same median; small providers go down to $0.024 / $0.144 (Darkbloom, int4). Alibaba's Frankfurt listing ($0.057 / $0.339) uses the "Global" scope, which does not keep inference in the EU, so it is not an EU offer.
+- **EU hosting is rare for the new models.** Only Bienenelfe 1.1 has one (STACKIT). Checked for all new models: OVHcloud AI Endpoints catalogue, Scaleway, IONOS AI Model Hub, Berget AI, Regolo, Infomaniak, STACKIT and OpenRouter's provider locations. Bedrock offers Ergo only through US Geo and Global cross-Region profiles. Nebius's price page needs sign-in.
+- **New EU host found: STACKIT AI Model Serving** (Schwarz Group, region EU01), per 1M tokens: Gemma 4 31B, gpt-oss-120b, Llama 3.3 70B, Qwen3.6 27B, Qwen3.8 27B and Kolibri 1.1 at EUR 0.45 / 0.65; gpt-oss-20b EUR 0.15 / 0.25; Qwen3-VL-235B EUR 1.50 / 1.75. For Qwen3.8 27B and Gemma 4 31B this is cheaper on output than the EU offers now in the file (for Qwen3.8 27B, OVHcloud $0.44 / $2.97). Not added to existing entries in this update; worth adding in the next full price refresh.
+- **Name mismatch for Bienenelfe:** STACKIT sells "Aleph Alpha Kolibri 1.1". The Hugging Face repo's architecture is `kolibri1_1` and third-party pages describe Kolibri 1.1 with the same release date, size and claims, so the offer was counted; Aleph Alpha's own pages do not confirm the second name.
+- **Discounts:** Tencent's Hy4 price (50% off) and Chutes' Ergo price (10% off) are discounted listings with no end date; both notes give the list price.
+- **ERNIE 5.5 Flash Preview** was not added as a model, so its Baidu price ($0.28 / $1.13 / $0.028, https://openrouter.ai/api/v1/models/baidu/ernie-5.5-flash-preview/endpoints) is recorded here only.
+
+### api_size_curve: unchanged
+
+The bands were kept as they are. Rough check with the new offers: the 40-100B band would gain Ergo (median of its offers about $0.88 / $2.69) and Hy4 (about $0.63 / $1.88), which moves the band's median of medians from $0.78 / $2.61 to roughly $0.77 / $2.45; the up-to-5B band swaps Qwen3.6 for Qwen4 ($0.06 / $0.36) and gains Bienenelfe (one EU offer, $0.49 / $0.71); the 15-40B band swaps Ling 3.1 for Ling 3.2 Flash. None of these clearly changes a band. The bands' `models` and `basis` fields still describe the 2026-11-23 calculation and so still name `qwen3.6-35b-a3b` and `ling-3.1-flash-1019`; the page does not read those two fields.
+
+### media_api: new entries
+
+| model | offers | sources |
+|---|---|---|
+| `ming-image-0.2-design` | DeepInfra $0.01 per 1024x1024 image, 12 steps (the API default is 2K at $0.04) | https://deepinfra.com/inclusionAI/Ming-Image-0.2-Design |
+| `ideogram-4.6-dev` | Ideogram API, fal.ai, Replicate and Runware, each $0.06 per image at medium quality (1K-2K). All four serve the hosted Ideogram 4.6, not the downloadable Dev weights | https://ideogram.ai/pricing/?pricing_tab=api, https://fal.ai/models/ideogram/v4.6, https://replicate.com/ideogram-ai/ideogram-4-6, https://runware.ai/models/ideogram-4-6 |
+| `cohere-transcribe-2.0` | OpenRouter (served by Cohere) $0.0015 per audio minute ($0.000025 per second) | https://openrouter.ai/cohere/transcribe-2 |
+| `cohere-transcribe-2.0-nano` | OpenRouter (served by Cohere) $0.0004998 per audio minute ($0.00000833 per second) | https://openrouter.ai/cohere/transcribe-2-nano |
+
+- Hosts of the open Ideogram 4.6 Dev weights are announced but not yet verifiable: Runware's unlisted Dev page ($0.02 at 1K, launching 12 Dec, https://runware.ai/models/ideogram-4-6-dev) and Tenstorrent Console ($0.03 per image, from news reports only). The licence requires a separate agreement for offering the model as a service.
+- Cohere's own API offers Transcribe 2 only as a free, rate-limited trial; production use is dedicated Model Vault hosting from $3.75 per hour (https://cohere.com/pricing). No EU-hosted per-minute offer was found for any of the four media models.
+- Ming-Image-0.2-Design has no lab API; ModelsLab's $0.0047 per image needs a $149 monthly subscription and was not counted.

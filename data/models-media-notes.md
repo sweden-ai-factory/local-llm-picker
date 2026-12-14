@@ -1065,3 +1065,243 @@ It is kept below verbatim, per model id, so nothing is lost. Only fields whose c
 - Previous `output_limits`: 40 languages (German 'leading', Swedish 'production-ready'; Norwegian listed but not supported for ASR). Up to 1 hour per pass (65,536-token context). Word timestamps and speaker labels: yes (vLLM and NeMo-Speech.cpp). Streaming: no, offline only. Also translates speech to and from English, takes vocabulary hints, and answers questions about the audio.
 - Previous `speed_scaling`: Mixture-of-experts: about 4.3B parameters are active per token, so each step costs about as much as a 4B model, but all 34B must sit in memory. A request needs 12.5 tokens per second of audio plus up to 6 per second of transcript (about 65,000 tokens for 1 hour); the Mamba-hybrid design keeps the cache small (about 0.5 GB for 1 hour). Moving experts to system RAM cuts VRAM but slows decoding a lot.
 - Previous `notes`: Open ASR Leaderboard v1.16.1 (18 Nov 2026): English short-form average WER 6.13% (BF16) / 6.12% (FP8), ranks 15-16 of 69. It is the best open model on the multilingual tab (average 4.50% over 8 languages, German 2.79%; 5th overall behind API services) and the best open model from a major lab on long-form (10.52% WER, RTFx 111). On English short-form, newer open entries now edge it out: Musci-ASR-qwen-1019-hf 5.70% (a Qwen3-ASR fine-tune), Salesforce SOV-Transcribe-1 5.96% (7 languages, no Swedish), plus two fine-tunes; the vendor card's 4.71% is on the older 9 public sets. FLEURS WER from the NVIDIA card: German 2.73%, Swedish 7.27%. Vendor speed: about 410 RTFx on one H100 (BF16, MTP2); up to 2,238 audio-seconds per second on an RTX PRO 6000 Blackwell with NVFP4 + DFlash2 in NVIDIA's NIM (not in the open-source release, which NVIDIA says is about 2x slower). No consumer-GPU speed measurement found. params_total_b = 33.7B (whole checkpoint incl. the ~0.8B audio and speaker encoders); weight sizes include the encoder. Weight sources: BF16, FP8 (34.7 GB) and NVFP4 (21.6 GB) are NVIDIA's own repos; GGUF sizes = decoder + 1.67 GB F16 encoder file from AtomicChat/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-GGUF (Q8_0 35.00, IQ4_NL 19.68, Q2_0_M 13.57 GB decoders; AtomicChat reports IQ4_NL within noise of BF16 on English, German, French, Spanish, and Q2_0_M peaking at 15.6 GiB GPU memory). NVIDIA's own converter also makes NVFP4/IQ4_NL/Q2_0 GGUFs locally. Community MLX ports exist (goodmai/..., divergentlabs/...) but are not verified.
+
+
+## Update 2026-12-11
+
+Checked 2026-12-11. The file now has 37 entries: 11 image (8 `image`, 3 `image-edit`), 7 video, 12 text-to-speech, 7 speech-to-text.
+
+**Added (4):** `ming-image-0.2-design` (inclusionAI, MIT; now the top open model on Artificial Analysis text-to-image), `ideogram-4.6-dev` (Ideogram, generation and editing in one 9.3B model), `cohere-transcribe-2.0` (Cohere, 2.15B, Apache-2.0; best open model on the Open ASR Leaderboard) and `cohere-transcribe-2.0-nano` (0.46B, runs on laptop processors).
+
+**Removed (1):** `ideogram-4`, superseded by `ideogram-4.6-dev`: same lab and family, same text encoder (Qwen3-VL-8B) and VAE (FLUX.2), one 9.3B transformer per step instead of two, 12 steps without guidance instead of 48 with guidance, adds editing, and the licence now allows commercial use below US$1M revenue (Ideogram 4 was non-commercial only). Its `media_api` entry was replaced as well. Caveat: the hosted Ideogram 4.6 scores below the hosted 4.0 Quality preset on AA text-to-image (details below).
+
+**Bug fixed while checking the new entries:** `src/media.js` had a literal backspace character instead of `\b` in the "permissive licence" pattern (`/^(apache|mit\b|bsd|openmdw|cc0)/i`), so every MIT-licensed media model was labelled "Licence limits business use". This showed on Ming-Image-0.2-Design as the best image pick; fixed.
+
+**No video or text-to-speech model qualified** this round; reasons are listed under "Candidates not added". Neither Cohere model covers Swedish; for Swedish speech the existing entries remain the choice.
+
+**New `gpu_id_hint` values** (each matched by the engine's hardware lookup to an entry in hardware.json, checked with `Engine.matchHardware`): `NVIDIA RTX PRO 6000 Blackwell Server Edition` → rtx-pro-6000-blackwell-server, `Radeon RX 7800 XT` → rx-7800-xt, `Apple M1` → apple-m1 (GPU through Metal, not the CPU).
+
+The notes below come from the research pass for this update.
+
+Checked 2026-12-11. Scope: open-weight media models released since about 15 Nov 2026. Every repo was read with the
+Hugging Face API (licence tag, creation date, 30-day downloads, safetensors parameter count, file tree with byte sizes;
+GB = 10^9 bytes). Model cards of gated repos were read from the public HTML model page.
+
+### Summary
+
+| Action | Entry | Why |
+|---|---|---|
+| Add (replaces `ideogram-4`) | `ideogram-4.6-dev` | Same lab, family, text encoder and VAE; one 9.3B transformer instead of two, 12 steps without CFG instead of 48 with CFG, adds editing, and the licence now allows commercial use under US$1M revenue. |
+| Remove | `ideogram-4` | Superseded by `ideogram-4.6-dev` (see caveat below). |
+| Add | `ming-image-0.2-design` | #1 open-weights model on Artificial Analysis text-to-image (Elo 1094, ahead of MiniMax-H3-Image 1065); MIT; native ComfyUI support. |
+| Add | `cohere-transcribe-2.0` | Best open model on the Open ASR Leaderboard English short-form (4.97% WER, #4 overall behind three APIs) and long-form (9.0%, #3 overall); Apache-2.0; 2.15B. |
+| Add | `cohere-transcribe-2.0-nano` | 0.46B, Apache-2.0; English 5.77% (better than Qwen3-ASR-1.7B 6.15%, Nemotron 3.5 Transcribe 6.13%, Parakeet v3 7.04%) and 17-23x real time on laptop CPUs. New standard efficient choice for its 14 languages. |
+
+No video or text-to-speech model qualified this round (see "Candidates not added").
+
+New `gpu_id_hint` values (all match names in hardware.json): `NVIDIA RTX PRO 6000 Blackwell Server Edition`,
+`Radeon RX 7800 XT`, `Apple M1` (GPU via Metal, not CPU). No new precision keys (`w4a8` already exists).
+
+### Replacing `ideogram-4` with `ideogram-4.6-dev`, and the caveat
+
+- Same family: both use Qwen3-VL-8B-Instruct as text encoder and the FLUX.2 VAE; 4.6 has one 9.28B transformer
+  (safetensors count) where 4.0 needed a conditional and an unconditional 9.3B transformer at every step.
+- Lighter and faster to run: 8-bit image model 9.6 GB (4.0: 19.2 GB for the two int8 files); 12 steps without CFG vs
+  48 steps with CFG. ComfyUI docs: the int8 pair fits a 24 GB card (4.0 entry: comfortable 32).
+- Licence improved: Ideogram 4 was non-commercial only; 4.6 allows commercial use below US$1M total revenue.
+- Adoption: ideogram-ai/Ideogram-4.6-dev-Comfy had 116,145 downloads within days of its 7 Dec 2026 creation;
+  Comfy-Org/Ideogram-4 had 146,271 and ideogram-ai/ideogram-4-fp8 74,562 in 30 days.
+- **Caveat:** the open Dev weights are not on Artificial Analysis. The hosted "Ideogram 4.6 (High)" API model scores
+  Elo 982 on AA text-to-image (all-models board, rank 70), below the hosted "Ideogram 4.0 (Quality)" preset (1024) and
+  4.0 default (1001). On AA image editing the hosted 4.6 (High) scores 1088 (rank 34), level with Qwen-Image-2.1 (1082).
+  So for pure text-to-image typography, 4.0's Quality preset may still be slightly better. Ideogram's own page says the
+  #1 Rapidata multi-step editing result belongs to hosted "Precise Edit", which "adds systems that are not in the open
+  release, so results from 4.6 Dev will differ". I still recommend replacing: same size class, clearly cheaper to run,
+  better licence, and it edits. Keep `ideogram-4` only if the picker wants a separate "best typography, non-commercial"
+  slot.
+- Pricing: remove the `ideogram-4` media_api object and add `mediaapi-ideogram-4.6-dev.json`.
+
+### Per-model sources and how each number was obtained
+
+#### `ideogram-4.6-dev` (ideogram-ai/Ideogram-4.6-dev)
+
+- Model card (HTML, gated repo): https://huggingface.co/ideogram-ai/Ideogram-4.6-dev (9.3B, single-stream 34-layer DiT,
+  12 steps, no CFG, up to 4096x4096 total pixels, sides 256-8192 in multiples of 16, aspect up to 6:1, reference
+  images, magic prompt LoRA, Diffusers from main, hosted API behaves differently).
+- Code and docs: https://github.com/ideogram-oss/ideogram4.6 (docs/inference.md: sampler preset V4_6_TURBO_12, reference
+  limits 20,480 reference tokens of 32x32 px, 2,048 text tokens, snapback).
+- Licence text: https://raw.githubusercontent.com/ideogram-oss/ideogram4.6/main/model_licenses/LICENSE-IDEOGRAM-4-6-NON-COMMERCIAL
+  ("Ideogram Non-Commercial Model Agreement", last updated 9 Dec 2026). Section 1(j) Revenue Threshold US$1,000,000;
+  2(b) small-business commercial use, employer/client revenue must also be below it; 2(c) no Model Service (API or
+  hosting) without a separate agreement; 4: no military, surveillance or biometric processing, content filters and AI
+  disclosure required. No territory clause. Git history: only a link fix (8 Dec) since the first commit (2 Dec).
+- Release: HF repo created 2026-12-01 (gated); announced 9 Dec 2026 (https://ideogram.ai/models/4.6-dev, news
+  coverage). Comfy repo https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy created 2026-12-07.
+- ComfyUI: https://docs.comfy.org/tutorials/image/ideogram/ideogram-4-6 (int8 pair fits 24 GB, bf16 "suits an 80 GB
+  card", 2 MP default, ComfyUI 0.48.0+). sd.cpp: day-0 support 2026-12-10 (stable-diffusion.cpp README,
+  docs/models/ideogram4.md). Mac: DiffusionBear with 4-bit MLX weights (Ideogram model page). mflux lists only Ideogram 4.
+- Sizes (HF API, bytes / 1e9): bf16 transformer 18.563 (official), fp8 9.292 (Ideogram-4.6-dev-fp8), nf4 5.684
+  (Ideogram-4.6-dev-nf4, CUDA/ROCm only), int8 9.588 (Comfy int8_convrot), GGUF Q8_0 10.141 and Q4_K_M 5.809
+  (leejet/Ideogram-4.6-dev-GGUF; other GGUF repos differ: realrebelai Q8_0 11.68 / Q4_K_M 8.11, Abiray Q4_K_M 6.18).
+  Text encoder: bf16 16.290 (official; Comfy's bf16 file is 17.534), fp8 8.779, nf4 5.484 (official quant repos),
+  int8 9.351 and nvfp4 6.305 (Comfy-Org/Qwen3-VL). VAE 0.168 (official) / 0.336 (Comfy flux2-vae). Magic prompt:
+  official 2.936 (adapter 1.680 + lm_head 1.245), Comfy LoRA 0.840; prompt-enhancer repo 1.245 (Apache-2.0).
+- Speed: https://huggingface.co/akhaliq/Ideogram-4.6-dev-TurboTime , eval_rtx_pro_6000/metrics.json (RTX PRO 6000
+  Blackwell Server Edition, Diffusers bf16, 1920x1088, native 12 steps: T2I median 13.978 s, single-reference edit
+  19.345 s, 3 runs after warm-up, includes text encoding and VAE decode, magic prompt not used; 4 steps 4.815 s).
+  Creator figures (Ideogram model page): 59 s for 1024x1024, 12 steps on two RTX 3060 12 GB; about 3 min for a 4 MP image
+  on one rented RTX 3060; images made on an RTX 3070. HF discussion #7 on the Comfy repo: about 5 min for 4K on an RTX 4090.
+- `activation_gb_at_typical` 3 = **estimate** for a ComfyUI-style runtime. Derived upper bound: Diffusers peak 38.21 GiB
+  = 41.03 GB minus 35.02 GB of resident files (transformer 18.56 + text encoder 16.29 + VAE 0.17) = 6.0 GB, which also
+  covers text-encoder activations, an untiled VAE decode and the CUDA context.
+- Evidence for good_for / weak_at: card and ComfyUI docs (precise edits, snapback, typography); Rapidata #1 is the hosted
+  Precise Edit mode. weak_at: HF discussions #7 and #8 on Ideogram-4.6-dev-Comfy (one user reports repeated failures with
+  one reference image and blurry 4 MP output; others report good results) plus Ideogram's own statement above.
+- Uncertain: 8 GB minimum (one mention of an RTX 3070); no RTX 4090/5090 timing for the 8-bit files; time added by the
+  magic prompt locally; quality of the Dev weights is not independently ranked. One HF report (#6) of an attention error on
+  Turing (RTX 20 / T4) cards.
+
+#### `ming-image-0.2-design` (inclusionAI/Ming-Image-0.2-Design)
+
+- Model card: https://huggingface.co/inclusionAI/Ming-Image-0.2-Design (6B DiT, MIT, 12 steps, CFG 1, 2048x2048 default,
+  BF16, "one CUDA GPU with 80 GiB VRAM (validated configuration)", prompt enhancer Ling-3.0-flash-VL or qwen3.8-27B,
+  vLLM-Omni). GitHub https://github.com/inclusionAI/Ming-Image (size buckets 1:4-4:1, RGBA phrases, DiffSynth-Studio
+  low-VRAM support). Release: HF repo created 2026-11-25.
+- Ranking: https://artificialanalysis.ai/image/leaderboard/text-to-image/open-weights (AA-Image-T2I v2.1, read today):
+  #1 open, Elo 1094 (95% CI 1082-1106), 5,360 samples; #26 on the all-models board. Not on the editing board (no editing).
+- ComfyUI: https://docs.comfy.org/tutorials/image/ming-image/ming-image-0-1-design (page covers 0.2; RGBA; default
+  workflow uses the int8 DiT, int8 text encoder and the Qwen3.8-27B w4a8 prompt rewriter).
+  Files: https://huggingface.co/Comfy-Org/Ming-Image (485,048 downloads in 30 days for the whole repo, 0.1 and 0.2).
+- Sizes (HF API): official transformer 12.310 (bf16), mllm 34.018, connector 6.175, mlp 0.125, VAE 0.254. Comfy:
+  ming_image_0.2_design int8 6.175; text encoder 0.2 int8 19.508, w4a8 12.814 (no 0.2 bf16 encoder file in the Comfy repo
+  yet, discussion #10). Community: kush2000 W4A8 DiT 3.488 (used in `weights_gb_by_precision.w4a8`), Xylolabs GGUF DiT
+  Q8_0 6.664 / Q4_K_M 4.131, TE Q8_0 19.306 / Q4_K_M 11.825. Prompt rewriter Comfy-Org/Qwen3.8-27B w4a8 17.286.
+- `params_total_b` 6.15 = Comfy bf16 DiT file / 2 bytes (mflux README: 6.15B). Text encoder Ling-mini-2.0: 16.26B
+  safetensors (inclusionAI/Ling-mini-2.0, MIT), about 1.4B active (mflux README). VAE 0.13B from the 0.254 GB bf16 file
+  (mflux README says 0.25B; unresolved).
+- `text_encoder_gb` 34.02 = official `mllm` folder only. Comfy's single encoder file is probably the mllm plus the 6.2 GB
+  connector minus unused parts (inferred from sizes only); the official layout needs the connector in addition.
+- Speed: https://huggingface.co/kush2000/Ming-Image-0.2-Design-ComfyUI-Quants (AMD RX 7800 XT 16 GB, 16 GB RAM, ComfyUI,
+  W4A8 DiT + w4a8 encoder, seed 42: 2048x2048 101.5-107.2 s, VRAM 11.6-15.5 GB; whether weights were streamed is not
+  stated, so `offloaded: null`). https://huggingface.co/amarck/Ming-Image-0.2-Design-MLX (MacBook Pro M5 Max 128 GB:
+  1.31-1.88 s/step and 17-24 s per image at 1024x1024, 8.2 s/step at 2048x2048; ≥32 GB for 1024, ≥48 GB recommended for
+  2048). 8 GB: https://huggingface.co/realrebelai/Ming-Image-Design-0.2_GGUFs (W6A8 tested on an RTX 3070 8 GB).
+- `activation_gb_at_typical` 3 = **estimate** (about 16,400 image tokens at 2048x2048 if 16 px per token; no DiT-stage
+  measurement; the RX 7800 XT peaks are probably the text-encoder stage).
+- No undistilled release planned (lab reply in HF discussion #1, 10 Dec 2026).
+- Uncertain: no NVIDIA timing; comfortable 24 GB rests on ComfyUI's default file sizes and a community guide; text
+  rendering quality outside English/Chinese not documented; maximum resolution beyond the 2048-level buckets.
+
+#### `cohere-transcribe-2.0` and `cohere-transcribe-2.0-nano` (CohereLabs/...)
+
+- Model cards (README): https://huggingface.co/CohereLabs/cohere-transcribe-2.0 ,
+  https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano (Apache-2.0; 14 languages ar, de, el, en, es, fr, it, ja,
+  ko, nl, pl, pt, vi, zh; Conformer encoder-decoder; word timestamps at 10 ms; forced alignment; verbatim/clean; audio
+  over 35 s chunked; no streaming, no diarization, no free prompts; Transformers ≥5.27; vLLM via the -vllm repos).
+  Blog: https://cohere.com/blog/transcribe-2 . Tech report linked from the card (not read).
+- Release: HF repos created 2026-12-04; OpenRouter canonical version 20261207.
+- Open ASR Leaderboard: https://huggingface.co/spaces/hf-audio/open_asr_leaderboard , version 1.18.2 (9 Dec 2026),
+  read from the running app's Gradio `/config`; Cohere models added in v1.18.1 (7 Dec 2026).
+
+  | Model | English avg WER (rank incl. APIs) | RTFx H200 | Long-form WER (rank) | German (multilingual tab) |
+  |---|---|---|---|---|
+  | cohere-transcribe-2.0 | 4.97 (#4; #1-3 are APIs) | 8,717.6 | 9.00 (#3) | 2.03 |
+  | cohere-transcribe-2.0-nano | 5.77 (#18) | 20,471.6 | 9.48 (#4) | 3.42 |
+  | for comparison: Nemotron 3.5 Transcribe / Qwen3-ASR-1.7B / Parakeet v3 / Whisper turbo | 6.13 / 6.15 / 7.04 / 8.75 | | 10.52 / - / 12.60 / 12.82 | 2.79 / 3.88 / 4.12 / 6.12 |
+
+  Multilingual average is not computed for Cohere (7/8 languages, no Hindi). No Swedish anywhere.
+  Note: since the 19 Nov snapshot the leaderboard has moved from v1.16.1 to v1.18.2; existing STT entries' numbers are
+  unchanged where checked (Nemotron 6.13, Qwen3-ASR 6.15, Parakeet 7.04, Whisper turbo 8.75).
+- Sizes (HF API): 2B model.safetensors 4.295 (2,147,302,279 BF16 params); Nano 0.912 (456,018,823 params). GGUF
+  single files (handy-computer, for transcribe.cpp): 2B Q8_0 2.352, Q4_K_M 1.405; Nano Q8_0 0.528, Q4_K_M 0.335.
+  llama.cpp uses split files (ggml-org/cohere-transcribe-2.0-GGUF: decoder BF16 0.302 / Q8_0 0.161 / Q4_K_M 0.095 plus
+  encoder mmproj BF16 3.954 / Q8_0 2.105; Nano: 0.168 / 0.090 / 0.054 plus mmproj 0.719 / 0.383); llama.cpp support
+  merged 2026-12-11 (ggml-org/llama.cpp pull 34034), without word timestamps.
+- Speed: transcribe.cpp docs https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/cohere-transcribe-2.0.md
+  and .../cohere-transcribe-2.0-nano.md (Apple M1 8 GB, 4 threads, Metal and CPU, 2026-11-28; Ryzen 7 PRO 4750U, Vulkan and
+  CPU, 2026-11-29; Q8_0, "dots" 35.3 s sample). 2B: M1 Metal 15.96x (2.21 s), M1 CPU 6.60x, 4750U Vulkan 9.15x, CPU 4.59x.
+  Nano: M1 Metal 42.52x (0.831 s), M1 CPU 23.09x, 4750U Vulkan 30.18x, CPU 17.01x. `seconds` = 60 / speed-up
+  (2B 3.76 → 3.8; Nano 1.41 → 1.4). Vendor vLLM on one H100, long audio: 4,310 / 8,120 RTFx (card).
+- Memory: transcribe.cpp family page https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/cohere-v2.md
+  (CPU Q8_0 2.35-2.65 GB (2B) / 0.65-0.97 GB (Nano); BF16 on CPU promoted to F32: about 13 GB / 2.8 GB; Metal BF16
+  footprint 4.5 GB / 1.0-1.2 GB; Cohere datasheet CPU peak 4.74 / 1.34 GB).
+- `activation_gb_at_typical`: **derived** from Cohere's datasheet CPU peak minus the BF16 file: 4.74 − 4.29 ≈ 0.45 → 0.5
+  (2B); 1.34 − 0.91 ≈ 0.43 → 0.4 (Nano). transcribe.cpp's Metal figures suggest less (about 0.2 GB).
+- `vram_gb.comfortable` 6 (2B) and 2 (Nano) are **estimates**.
+- Runtimes listed: Transformers, vLLM, transcribe.cpp, audio.cpp (https://github.com/0xShug0/audio.cpp/blob/main/docs/models/cohere_asr2.md),
+  llama.cpp, mlx-audio and FluidAudio (named in the card's ecosystem list; not tested here). Others named on the card:
+  CrispASR, cohere_transcribe_rs, cohere-asr.c (antirez), cohere-metal, LiteRT-LM (English only), ONNX Runtime Web.
+- Evidence for good_for / weak_at: leaderboard table above; Nano's "fast enough on a laptop processor" from the
+  transcribe.cpp CPU timings; "about 1.5 more errors per 100 words than the full model" = FLEURS 14-language average
+  4.51% vs 2.99% (card; transcribe.cpp: about 1.4 points).
+- Uncertain: no NVIDIA consumer-GPU timing; VRAM in the Transformers/vLLM path not documented; word timing quality was
+  evaluated only on English, French and Dutch (card).
+- Relation to existing entries: for the 14 shared languages Cohere Transcribe 2 is more accurate than `qwen3-asr-1.7b`
+  (English 4.97 vs 6.15, German 2.03 vs 3.88, much better long-form). Qwen3-ASR still covers 30 languages plus dialects
+  and songs, and Nemotron/Whisper/Parakeet cover Swedish, so I did not propose removing anything. The STT landscape
+  paragraph should change from "Nemotron is the best open model ... Qwen3-ASR level on English" to "Cohere Transcribe 2
+  (Dec 2026) leads open models on English and long-form; Nemotron stays best for Swedish and 40 languages".
+
+### Suggested changes to existing text
+
+- Landscape, image: Ming-Image-0.2-Design is now #1 open on AA text-to-image (1094), ahead of H3-Image 1065,
+  Qwen-Image-2.1 1046, FLUX 3 Image Klein 1038, Fibo 2.0 1035, Ideogram 4.0 Quality 1024. Editing board unchanged at the
+  top (H3-Image 1131, Fibo 2.0 1089, Qwen-Image-2.1 1082, FLUX 3 Image Klein 1066).
+- `kandinsky-6-pro` notes could mention the official 8-step distilled version
+  https://huggingface.co/kandinskylab/Kandinsky-6.0-FastGen-PDD (Kandinsky Lab with NVIDIA FastGen, MIT, created
+  2026-12-08, 69.8 GB transformer folder; 8 passes without CFG vs 50 steps x CFG in the base model, "12.5x fewer
+  transformer evaluations"). No timing yet, 0 downloads, so not a separate entry.
+
+### Candidates not added, and why
+
+- **SenseNova-U1.6-8B-MoT** (sensenova, Apache-2.0, created 2026-11-16, 17.5B BF16 safetensors, generation + editing;
+  Comfy-Org/SenseNova-U1 245,788 downloads in 30 days, ComfyUI tutorial with 8-step Turbo / 50-step Quality): popular, but
+  not on the AA boards, so quality is unverified; card lists weaknesses with dense text, complex layouts and limbs. Best
+  candidate for the next round if AA rates it.
+- **Kandinsky-ImageSR-2.0** (MIT, 1,416 likes): image upscaler, not generation. Out of scope.
+- **SANA-Video 2.5** (NVIDIA Efficient-Large-Model, created 2026-11-30, 16B with sound, 768p, 5-15 s, 76.6 GB repo):
+  weights are Apache 2.0, but the few-step model was distilled from MiniMax H3 and uses H3's audio VAE, and the card says
+  their use "also follows the MiniMax H3 Community License Agreement" (which excludes the EU, UK, South Korea and USA).
+  Research code only (NVlabs/Sana), no ComfyUI template, no consumer-GPU data, not on AA, download counter empty.
+- **PAN 2** (MBZUAI IFM, Apache-2.0, 29B; Comfy-Org/PAN2 created 2026-11-15, 89,300 downloads): a world model that needs
+  structured captions from a separate reasoning LLM; silent; not on AA. Still a candidate for the 48-80 GB tier once
+  general text-to-video quality is rated.
+- **SenseNova-Realita V1.0** (2026-12-02): MiniMax H3 derivative for real-time talking characters; default setup four
+  Hopper GPUs; Comfy repo tagged with the MiniMax H3 licence. Specialised and same territory problem.
+- **Vidu-S3** (GensPI, 820 GB repo, avatar and editing models), **apple/FastFrames-L/S** (Apple research licence,
+  non-commercial, Wan 2.1 distills), **Kandinsky-WM-1.5-AV** (world model), **dragon-1.0** (CC BY-NC Wan 5B fine-tune):
+  too big, non-commercial, specialised or community.
+- **LongCat-AudioDiT2** (meituan-longcat): HF API 401, model page 404 today; not public.
+- **Libra-TTS** (Ekam, Apache-2.0): fine-tune of Qwen3-TTS-1.7B-CustomVoice (base_model tag); community.
+- **VoXtream3** (herimor = KTH researchers Torgashov, Henter, Skantze; created 2026-12-06): 80 languages incl. Swedish,
+  real time on one CPU core, but CC BY-NC 4.0 and no independent rating. Worth a mention for Swedish non-commercial use.
+- **KittenTTS 2 Mini** (KittenML, created 2026-11-13, HF tag apache-2.0 but no LICENSE file in the repo; 82M, 16 languages
+  incl. de and sv, ONNX int8 82.7 MB): not on AA or TTS Arena; quality unverified. Candidate for a tiny CPU slot.
+- **No new open TTS model on Artificial Analysis** since mid-November (top open: Fish Audio Drama 3 1280; new entries
+  StepAudio 3 TTS, Fish Audio S3 Pro, Pearl TTS v2 Flash are API-only).
+- **ishiki-asr-1.0** (ishiki-labs, CC-BY-4.0, 13.3B, English 5.02%): new lab without track record, 26.6 GB, slow (RTFx 281).
+- **GigaAM-Multilingual-v2** (Sber ai-sage, MIT, 0.78B, 21 languages incl. German, no Swedish, created 2026-11-26): not on
+  the Open ASR Leaderboard; vendor numbers only.
+- **higgs-audio-v3-stt** (Mar 2026) and **VibeVoice-ASR** (Jan 2026): not new; ggml-org GGUFs appeared 16 Nov 2026 only.
+
+### Prices (media_api), all read 2026-12-11
+
+- `ideogram-4.6-dev`: Ideogram API $0.06 per image, medium 1K/2K, generate and Precise Edit
+  (https://ideogram.ai/pricing/?pricing_tab=api; verified directly: "4.6 Generate Medium 1K — US $0.06"); fal.ai $0.06
+  (https://fal.ai/models/ideogram/v4.6, partner pass-through); Replicate $0.06 (https://replicate.com/ideogram-ai/ideogram-4-6);
+  Runware $0.06 (https://runware.ai/models/ideogram-4-6). All are the hosted model, not the Dev weights. Not counted:
+  Runware's unlisted Dev-weights page ($0.02 at 1K, release 12 Dec, https://runware.ai/models/ideogram-4-6-dev),
+  Tenstorrent Console ($0.03 per 1K/2K per Unite.AI https://www.unite.ai/tenstorrent-brings-ideogram-4-6-dev-to-blackhole-galaxy/
+  and OrcaRouter; Tenstorrent page HTTP 429), WaveSpeed https://wavespeed.ai/models/ideogram-ai/ideogram-v4.6 ($0.06),
+  Segmind https://www.segmind.com/models/ideogram-4.6/pricing ($0.0635).
+- `ming-image-0.2-design`: DeepInfra $0.01 per 1024x1024 image at 12 steps (https://deepinfra.com/inclusionAI/Ming-Image-0.2-Design;
+  verified in https://api.deepinfra.com/models/list: cents_per_image_unit 1.0, default 1024x1024, 12 iterations).
+  ModelsLab $0.0047 subscription-only (https://modelslab.com/models/modelslab/ming-image-0.2-design), not counted.
+- `cohere-transcribe-2.0`: OpenRouter (served by Cohere) $0.000025/s = $0.0015 per audio minute
+  (https://openrouter.ai/cohere/transcribe-2; verified in https://openrouter.ai/api/v1/models?output_modalities=all).
+  Cohere's own API: free trial, rate-limited (https://docs.cohere.com/docs/transcribe , https://docs.cohere.com/docs/rate-limits);
+  Model Vault from $3.75/hour/instance (https://cohere.com/pricing). EU: https://docs.cohere.com/docs/model-vault/regions.
+- `cohere-transcribe-2.0-nano`: OpenRouter $0.00000833/s = $0.0004998 per audio minute (https://openrouter.ai/cohere/transcribe-2-nano;
+  verified in the models API).
+- Pricing for these offers was collected by a helper pass and spot-checked directly for Ideogram (own page, fal, Replicate,
+  Runware), DeepInfra and OpenRouter.

@@ -444,7 +444,7 @@
       ['mac', 'Mac, Max chip', '128 GB of shared memory, such as an M4 Max, about 550 GB/s.'],
       ['server', 'Server card', '80 GB server graphics card such as an H100, about 3,350 GB/s.']
     ];
-    let models = ['qwen3.5-9b', 'qwen3.8-27b', 'qwen3.6-35b-a3b', 'gpt-oss-120b'].map(byId).filter(Boolean);
+    let models = ['qwen3.5-9b', 'qwen3.8-27b', 'qwen4-35b-a3b', 'gpt-oss-120b'].map(byId).filter(Boolean);
     if (models.length < 2) models = [
       { id: 'x9', name: '9B dense', params_total_b: 9, params_active_b: 9, kv_bytes_per_token_fp16: 131072, modalities: [] },
       { id: 'x27', name: '27B dense', params_total_b: 27, params_active_b: 27, kv_bytes_per_token_fp16: 65536, modalities: [] },
@@ -482,7 +482,7 @@
       tpsEl.textContent = tpsTxt(t);
       $('#lrn-spd-badge').innerHTML = badge(r.verdict.id, r.verdict.label);
       $('#lrn-spd-unit').textContent = `tokens per second · about ${tpsTxt(t * 0.75)} words per second`;
-      const read = r.mem.weights * clamp(m.params_active_b / m.params_total_b, 0, 1);
+      const read = r.mem.weights * clamp(m.params_active_b / (m.params_resident_b || m.params_total_b), 0, 1);
       const limit = hw.bandwidth_gbs / read;
       math.innerHTML = `For each token it reads about <b>${gb(read)}</b>${m.params_active_b < m.params_total_b ? ' (only the active experts, see chapter 6)' : ''}. ${nf(hw.bandwidth_gbs)} GB/s ÷ ${gb(read)} ≈ ${nf(limit)} tokens per second at most. The estimate above allows for typical losses.` +
         (r.fit === 'offload' ? ' Part of this model sits in the slower system RAM, which costs speed.' : '');
@@ -575,7 +575,7 @@
       if (x) return { n: +x[1], k: +x[2], shared };
       const k = 8; return { n: Math.max(16, Math.round(k / Math.max(0.02, m.params_active_b / m.params_total_b))), k, shared: false, guess: true };
     }
-    let models = ['gpt-oss-20b', 'qwen3.6-35b-a3b', 'gpt-oss-120b'].map(byId).filter(Boolean);
+    let models = ['gpt-oss-20b', 'qwen4-35b-a3b', 'gpt-oss-120b'].map(byId).filter(Boolean);
     if (!models.length) models = CHAT.filter(m => m.arch === 'moe').slice(0, 3);
     if (!models.length) models = [{ id: 'xm', name: 'Example 35B-A3B', arch: 'moe', params_total_b: 35, params_active_b: 3, kv_bytes_per_token_fp16: 20480, modalities: [], arch_detail: { layers: 40, kv_note: '256 experts, 8 routed per token' } }];
     models.forEach(m => { m._ex = experts(m); });
@@ -606,8 +606,8 @@
       const layers = m.arch_detail && m.arch_detail.layers;
       $('#lrn-moe-layer').textContent = `${m._ex.n} experts shown for one layer, ${m._ex.k} chosen per word${m._ex.guess ? ' (illustration)' : ''}.` +
         (layers ? ` The model has ${layers} layers and picks again in each one.` : '') + (m._ex.shared ? ' It also has one shared expert that every word uses.' : '');
-      const wAll = weightsGB(m, 'q4'), frac = clamp(m.params_active_b / m.params_total_b, 0, 1);
-      $('#lrn-moe-kpis').innerHTML = `<div><div class="label">Must be in memory</div><div class="lrn-big num">${gb(wAll)}</div><div class="fine">${pTxt(m.params_total_b)} parameters at 4-bit</div></div>
+      const wAll = weightsGB(m, 'q4'), frac = clamp(m.params_active_b / (m.params_resident_b || m.params_total_b), 0, 1);
+      $('#lrn-moe-kpis').innerHTML = `<div><div class="label">Must be in memory</div><div class="lrn-big num">${gb(wAll)}</div><div class="fine">${pTxt(m.params_resident_b || m.params_total_b)} parameters at 4-bit</div></div>
         <div><div class="label">Read for each word</div><div class="lrn-big num">${gb(wAll * frac)}</div><div class="fine">about ${pTxt(m.params_active_b)} active parameters</div></div>`;
       const dense = CHAT.filter(x => x.arch !== 'moe').sort((a, b) => Math.abs(Math.log(a.params_total_b / m.params_total_b)) - Math.abs(Math.log(b.params_total_b / m.params_total_b)))[0];
       const r1 = estimate(m, 'q4', 'mac', { ctx: 8192 }), r2 = dense ? estimate(dense, 'q4', 'mac', { ctx: 8192 }) : null;

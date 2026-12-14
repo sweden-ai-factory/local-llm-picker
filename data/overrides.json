@@ -21,9 +21,6 @@
   "glm-5.3": {
     "native_bits": 8.2
   },
-  "ling-3.1-flash-1019": {
-    "native_bits": 8.2
-  },
   "gpt-oss-20b": {
     "native_bits": 4.6
   },
@@ -63,5 +60,23 @@
   },
   "inkling-2-mini": {
     "native_bits": 5.9
+  },
+  "qwen4-35b-a3b": {
+    "params_resident_b": 36.3
+  },
+  "bienenelfe-1.1": {
+    "native_bits": 8.2
+  },
+  "ergo-1.1t": {
+    "native_bits": 4.5
+  },
+  "ling-3.2-flash": {
+    "native_bits": 8.2
+  },
+  "ling-3.2-air": {
+    "native_bits": 8.2
+  },
+  "hy4-flash": {
+    "params_resident_b": 156.9
   }
 }

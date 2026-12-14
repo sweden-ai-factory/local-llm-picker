@@ -296,6 +296,47 @@
     "notes": "The released files are already 8-bit, so higher precision settings add nothing. Mistral publishes its own compact files. A separate Reasoning version that thinks before answering is also available."
   },
   {
+    "id": "nanbeige4.3-3b",
+    "name": "Nanbeige4.3 3B",
+    "family": "Nanbeige4.3",
+    "lab": "Nanbeige",
+    "released": "2026-12",
+    "kind": "chat",
+    "arch": "dense",
+    "params_total_b": 4.17,
+    "params_active_b": 6.8,
+    "modalities": [
+      "text"
+    ],
+    "context_max": 524288,
+    "license": "Apache-2.0",
+    "license_note": "Permissive: companies of any size may use it commercially. If you pass the model files on, include the licence and notices. The licence is stated on the model page; the download has no separate licence file.",
+    "arch_detail": {
+      "layers": 22,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "attention": "full-GQA",
+      "kv_note": "Looped model: the 22 layers run twice per token (44 layer passes). llama.cpp keeps a separate cache for each pass, so all 44 passes count, each with 8 KV heads and full attention. Nanbeige's own 6-bit and 4-bit files were tuned for an 8-bit or 5-bit cache, which cuts this by roughly half to two thirds."
+    },
+    "kv_bytes_per_token_fp16": 180224,
+    "thinking": "optional",
+    "tool_use": true,
+    "strengths": [
+      "agents",
+      "coding",
+      "reasoning"
+    ],
+    "good_for": "Much more capable than other models under 5B at tool use, office tasks and web research, and runs on a laptop.",
+    "weak_at": "Trained mainly for English and Chinese, and it thinks at great length, so answers can take a while.",
+    "tier": "tiny",
+    "quality_index": 14.9,
+    "quality_index_source": "artificial-analysis",
+    "hf_repo": "Nanbeige/Nanbeige4.3-3B",
+    "gguf_repo": "Nanbeige/Nanbeige4.3-3B-GGUF",
+    "ollama_tag": "nanbeige/Nanbeige4.3-3B:q6_k",
+    "notes": "Nanbeige publishes its own compact files, trained to keep their quality at 6-bit (3.7 GB) and 4-bit (2.8 GB); they run in standard llama.cpp, LM Studio and Ollama. Its layers run twice for every word, so it replies about as fast as a 7B model, not a 3B one. The memory for long chats grows quickly, so turn on the compressed cache the lab suggests. It thinks before answering by default; you can switch that off for quick replies."
+  },
+  {
     "id": "qwen3.5-9b",
     "name": "Qwen3.5 9B",
     "family": "Qwen3.5",
@@ -630,21 +671,21 @@
     "notes": "It is built the same way as Qwen3.5, so llama.cpp versions that run Qwen3.5 also run this one. It thinks before answering by default, and you can set how much it thinks. The many \"uncensored\" copies on Hugging Face are edits by other people and do not come from Qwen."
   },
   {
-    "id": "qwen3.6-35b-a3b",
-    "name": "Qwen3.6 35B-A3B",
-    "family": "Qwen3.6",
+    "id": "qwen4-35b-a3b",
+    "name": "Qwen4 35B-A3B",
+    "family": "Qwen4",
     "lab": "Alibaba (Qwen)",
-    "released": "2026-04",
+    "released": "2026-12",
     "kind": "chat",
     "arch": "moe",
-    "params_total_b": 35.95,
+    "params_total_b": 56.82,
     "params_active_b": 3,
     "modalities": [
       "text",
       "image",
       "video"
     ],
-    "context_max": 262144,
+    "context_max": 1048576,
     "license": "Apache-2.0",
     "license_note": "Permissive: companies of any size may use it commercially. If you pass the model files on, include the licence and notices.",
     "arch_detail": {
@@ -652,25 +693,66 @@
       "kv_heads": 2,
       "head_dim": 256,
       "attention": "linear-hybrid",
-      "kv_note": "10 of 40 layers use full attention (2 KV heads); the rest are Gated DeltaNet with fixed state. 256 experts, 8 routed + 1 shared per token."
+      "kv_note": "10 of 40 layers use Qwen Sparse Attention with 2 KV heads; the 30 Gated DeltaNet layers keep a fixed-size state. A small indexer key (128 dims, 4x compressed) on those 10 layers adds about 0.6 KB/token, not counted. 256 experts, 8 routed + 1 shared per token; a 20.5B n-gram embedding table at layer 2 is read 16 rows per token."
     },
     "kv_bytes_per_token_fp16": 20480,
     "thinking": "optional",
     "tool_use": true,
     "strengths": [
-      "coding",
       "agents",
-      "vision"
+      "coding",
+      "long-context"
     ],
-    "good_for": "A quick coding helper that stays fast even when part of it has to run on the main processor.",
-    "weak_at": "Needs memory for its full size, and is less capable than Qwen3.8 27B.",
-    "tier": "efficient",
-    "quality_index": 9.5,
-    "quality_index_source": "estimated-from-aa-subscores",
-    "hf_repo": "Qwen/Qwen3.6-35B-A3B",
-    "gguf_repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-    "ollama_tag": "qwen3.6:35b-a3b",
-    "notes": "Still the newest Qwen of this size; there is no Qwen3.8 version. Qwen advises a context length of at least 128,000 tokens to keep its reasoning quality. Ollama also has a coding tag (qwen3.6:35b-a3b-coding)."
+    "good_for": "Replies quickly, scores above Qwen3.8 27B overall, and is strong at office tasks with tools; it also reads pictures and video.",
+    "weak_at": "Behind Nanbeige4.3 33B and Qwen3.8 Flash-Next at long programming jobs run from the command line.",
+    "tier": "strong",
+    "quality_index": 22.9,
+    "quality_index_source": "artificial-analysis",
+    "hf_repo": "Qwen/Qwen4-35B-A3B",
+    "gguf_repo": "unsloth/Qwen4-35B-A3B-GGUF",
+    "ollama_tag": "qwen4:35b-a3b",
+    "notes": "The 57B figure includes a 20B lookup table that can stay on the SSD; then a 4-bit version needs about 21 to 25 GB of memory, otherwise about 36 GB (the size of Ollama's default download). Standard llama.cpp, Ollama, LM Studio and Apple's MLX software run it, pictures included. It thinks before answering by default; you can set how much, or switch it off. It replaces Qwen3.6 35B-A3B, which had the same size and shape."
+  },
+  {
+    "id": "nanbeige4.3-33b",
+    "name": "Nanbeige4.3 33B",
+    "family": "Nanbeige4.3",
+    "lab": "Nanbeige",
+    "released": "2026-10",
+    "kind": "chat",
+    "arch": "dense",
+    "params_total_b": 33.12,
+    "params_active_b": 33.12,
+    "modalities": [
+      "text"
+    ],
+    "context_max": 524288,
+    "license": "Apache-2.0",
+    "license_note": "Permissive: companies of any size may use it commercially. If you pass the model files on, include the licence and notices. The licence is stated on the model page; the download has no separate licence file.",
+    "arch_detail": {
+      "layers": 52,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "attention": "full-GQA",
+      "kv_note": "Plain Llama-style model: all 52 layers use full attention with 8 KV heads, so every layer's cache grows with context (about 7 GB at 32K tokens and 28 GB at 128K at FP16)."
+    },
+    "kv_bytes_per_token_fp16": 212992,
+    "thinking": "optional",
+    "tool_use": true,
+    "strengths": [
+      "agents",
+      "coding",
+      "reasoning"
+    ],
+    "good_for": "Very good at long jobs where it works through the command line and office tools by itself.",
+    "weak_at": "Knows fewer facts than rivals of its size and was trained mainly for English and Chinese.",
+    "tier": "strong",
+    "quality_index": 20.4,
+    "quality_index_source": "artificial-analysis",
+    "hf_repo": "Nanbeige/Nanbeige4.3-33B",
+    "gguf_repo": "bartowski/Nanbeige_Nanbeige4.3-33B-GGUF",
+    "ollama_tag": null,
+    "notes": "It runs in llama.cpp and apps built on it, such as LM Studio, from community compressed files of about 21 GB at the usual size. Ollama has no official entry, but it can load those files straight from Hugging Face. It thinks before answering by default, often at great length, and you can switch that off. Every layer keeps its own memory of the conversation, so long chats need far more memory than with Qwen3.8 27B. Nanbeige's own compressed versions are for server software, not for home apps."
   },
   {
     "id": "gemma-4-31b",
@@ -1172,6 +1254,49 @@
     "notes": "Qwen publishes an official 4-bit version for server software such as vLLM and SGLang. For companies that cannot accept the licence of Qwen3.8 Flash-Next, this is the freely licensed choice that needs about the same memory."
   },
   {
+    "id": "ling-3.2-air",
+    "name": "Ling-3.2-air",
+    "family": "Ling 3",
+    "lab": "inclusionAI (Ant Group)",
+    "released": "2026-11",
+    "kind": "chat",
+    "arch": "moe",
+    "params_total_b": 127.9,
+    "params_active_b": 5.5,
+    "modalities": [
+      "text",
+      "image",
+      "video"
+    ],
+    "context_max": 262144,
+    "license": "MIT",
+    "license_note": "Permissive: companies of any size may use it commercially. If you pass the model files on, include the copyright notice.",
+    "arch_detail": {
+      "layers": 42,
+      "kv_heads": null,
+      "head_dim": null,
+      "attention": "linear-hybrid",
+      "kv_note": "35 Kimi Delta Attention layers (fixed state) + 7 gated MLA layers, each caching a 512-dim latent plus 64-dim RoPE key."
+    },
+    "kv_bytes_per_token_fp16": 8064,
+    "thinking": "optional",
+    "tool_use": true,
+    "strengths": [
+      "agents",
+      "vision",
+      "general"
+    ],
+    "good_for": "Freely licensed, quick to reply and good at multi-step tasks with tools; fits a 128 GB computer.",
+    "weak_at": "Weak at hard programming problems and expert-level questions.",
+    "tier": "strong",
+    "quality_index": 23.4,
+    "quality_index_source": "artificial-analysis",
+    "hf_repo": "inclusionAI/Ling-3.2-air",
+    "gguf_repo": "bartowski/Ling-3.2-air-GGUF",
+    "ollama_tag": null,
+    "notes": "The released files are already 8-bit (about 129 GB), so higher precision settings add nothing; a 4-bit compact file is about 80 GB, and pictures work with a separate vision file. The compact files made so far can start repeating themselves in long chats. A fix for llama.cpp is waiting to be accepted, and the files will then need to be made again."
+  },
+  {
     "id": "gpt-oss-120b",
     "name": "gpt-oss 120B",
     "family": "gpt-oss",
@@ -1424,6 +1549,47 @@
     "notes": "You must accept the terms on Hugging Face before downloading; approval is automatic. It is not confirmed that llama.cpp supports version 1.5; the older text-only Apertus 1.0 has compact files from the community. Mainly useful where you must know where the training data came from, for example for transparency under the EU AI Act."
   },
   {
+    "id": "bienenelfe-1.1",
+    "name": "Bienenelfe 1.1 (75B-A3.4B)",
+    "family": "Bienenelfe",
+    "lab": "Aleph Alpha",
+    "released": "2026-11",
+    "kind": "chat",
+    "arch": "moe",
+    "params_total_b": 75.11,
+    "params_active_b": 3.44,
+    "modalities": [
+      "text"
+    ],
+    "context_max": 262144,
+    "license": "Apache-2.0",
+    "license_note": "Permissive: companies of any size may use it commercially. If you pass the model files on, include the licence and notices. Aleph Alpha also publishes guidance on responsible use.",
+    "arch_detail": {
+      "layers": 50,
+      "kv_heads": 4,
+      "head_dim": 128,
+      "attention": "sliding-window-hybrid",
+      "kv_note": "4:1 sliding-window to sparse attention: 10 sparse-attention layers, of which 6 reuse another layer's cache, so 4 keep a growing cache (4 KV heads). The 40 sliding-window layers (512 tokens) add a fixed ~42 MB at FP16. 384 experts, 6 routed + 1 shared per token; the cache was trained to tolerate quantization."
+    },
+    "kv_bytes_per_token_fp16": 8192,
+    "thinking": "optional",
+    "tool_use": true,
+    "strengths": [
+      "multilingual",
+      "reasoning",
+      "agents"
+    ],
+    "good_for": "Answers and reasons in German as well as in English, uses little memory for long texts, and replies quickly for its size.",
+    "weak_at": "Handles only German and English, and needs a test version of llama.cpp for now.",
+    "tier": "efficient",
+    "quality_index": null,
+    "quality_index_source": null,
+    "hf_repo": "Aleph-Alpha/Bienenelfe-1.1",
+    "gguf_repo": "Aleph-Alpha/Bienenelfe-1.1-GGUF",
+    "ollama_tag": null,
+    "notes": "The released files are already 8-bit (about 78 GB), so higher precision settings add nothing. Aleph Alpha publishes its own compact files (about 46 GB at the usual 4-bit size; the smallest, about 17 GB, is meant for 24 GB graphics cards), but standard llama.cpp cannot load them until a pending change is accepted, so for now you need a test version. Ollama has no entry. It can read up to 1 million tokens; the lab advises at most 262,000 for complex tasks. A German cloud provider, STACKIT, sells what appears to be the same model under the name Kolibri 1.1."
+  },
+  {
     "id": "step-3.7-flash",
     "name": "Step 3.7 Flash",
     "family": "Step 3.7",
@@ -1464,6 +1630,48 @@
     "gguf_repo": "unsloth/Step-3.7-Flash-GGUF",
     "ollama_tag": null,
     "notes": "StepFun publishes its own compact files as well as 8-bit and 4-bit versions, and lists llama.cpp as supported."
+  },
+  {
+    "id": "hy4-flash",
+    "name": "Hy4 flash (220B-A11B)",
+    "family": "Hy4",
+    "lab": "Tencent (Hy team)",
+    "released": "2026-11",
+    "kind": "chat",
+    "arch": "moe",
+    "params_total_b": 220.3,
+    "params_active_b": 11.3,
+    "modalities": [
+      "text",
+      "image"
+    ],
+    "context_max": 1048576,
+    "license": "Tencent Hy License 1.0 (modified Apache-2.0)",
+    "license_note": "Commercial use is allowed. Companies that sell model access as an online service need a separate licence from Tencent if they earn more than US$50 million a year or the service has more than 100 million monthly users; use inside your own company is exempt.",
+    "arch_detail": {
+      "layers": 42,
+      "kv_heads": null,
+      "head_dim": null,
+      "attention": "sliding-window-hybrid",
+      "kv_note": "12 sparse-attention layers keep a growing MLA cache (512-dim latent + 64-dim RoPE key); 30 sliding-window layers (512 tokens, also MLA) add a fixed ~17.7 MB at FP16. A compressed indexer key (128 dims per 4 tokens) on the sparse layers adds ~0.8 KB/token, not counted."
+    },
+    "kv_bytes_per_token_fp16": 13824,
+    "thinking": "optional",
+    "tool_use": true,
+    "strengths": [
+      "agents",
+      "vision",
+      "long-context"
+    ],
+    "good_for": "Web research, documents and slides, the everyday office jobs Tencent built it for, at a low running cost.",
+    "weak_at": "Makes up answers more often than most models instead of saying it does not know.",
+    "tier": "strong",
+    "quality_index": 24.3,
+    "quality_index_source": "artificial-analysis",
+    "hf_repo": "tencent/Hy4-flash",
+    "gguf_repo": "bartowski/Hy4-flash-GGUF",
+    "ollama_tag": null,
+    "notes": "The 220B figure includes a 63B lookup table that llama.cpp reads from the SSD as needed, so about 157B has to sit in fast memory. Standard llama.cpp has run it, pictures included, since late November 2026; the usual 4-bit file is about 142 GB. Tencent also publishes an 8-bit version, and thinking can be switched off for direct answers."
   },
   {
     "id": "minimax-m3.1-flash",
@@ -1764,17 +1972,19 @@
     "notes": "The 763B figure includes about 196B of lookup tables that can stay on the SSD; the main part that has to sit in fast memory is about 552B. The released files are already compressed (mostly 4-bit), and it needs a test version of llama.cpp that is not yet part of the main release. Ollama offers it only as a cloud model, and DeepSeek provides no standard chat template, which some local apps expect."
   },
   {
-    "id": "ling-3.1-flash-1019",
-    "name": "Ling-3.1-flash (1019)",
+    "id": "ling-3.2-flash",
+    "name": "Ling-3.2-flash",
     "family": "Ling 3",
     "lab": "inclusionAI (Ant Group)",
-    "released": "2026-10",
+    "released": "2026-12",
     "kind": "chat",
     "arch": "moe",
-    "params_total_b": 572.1,
+    "params_total_b": 572.6,
     "params_active_b": 25,
     "modalities": [
-      "text"
+      "text",
+      "image",
+      "video"
     ],
     "context_max": 1048576,
     "license": "MIT",
@@ -1790,19 +2000,19 @@
     "thinking": "optional",
     "tool_use": true,
     "strengths": [
-      "reasoning",
       "agents",
+      "vision",
       "long-context"
     ],
-    "good_for": "Strong at science problems and at office-style jobs done step by step with tools; free for business use.",
-    "weak_at": "Text only, with little guidance on running it locally.",
+    "good_for": "Working through long professional documents, including scanned pages with tables and formulas, and turning them into reports.",
+    "weak_at": "Less capable than models of similar size at the hardest programming problems.",
     "tier": "frontier-class",
-    "quality_index": 29.6,
+    "quality_index": 32.7,
     "quality_index_source": "artificial-analysis",
-    "hf_repo": "inclusionAI/Ling-3.1-flash-1019",
-    "gguf_repo": "bartowski/Ling-3.1-flash-1019-GGUF",
+    "hf_repo": "inclusionAI/Ling-3.2-flash",
+    "gguf_repo": "Xylolabs/Ling-3.2-flash-GGUF",
     "ollama_tag": null,
-    "notes": "The released files are already 8-bit, so higher precision settings add nothing. Community compact files exist, but llama.cpp support has not been confirmed otherwise. It reads 262,000 tokens by default; the lab says up to 1 million."
+    "notes": "The released files are already 8-bit, so higher precision settings add nothing. Community compact files run in standard llama.cpp, so far only for text; pictures and video do not work with them yet. Use the files linked here: compact files made without a recent fix can start repeating themselves in long chats. It reads 262,000 tokens by default; the lab says up to 1 million with a setting change."
   },
   {
     "id": "glm-5.3",
@@ -1844,6 +2054,48 @@
     "gguf_repo": "unsloth/GLM-5.3-GGUF",
     "ollama_tag": null,
     "notes": "The released files are already 8-bit (about 753 GB), so higher precision settings add nothing. It thinks at the highest level by default; you can set it to low or high, and a separate setting gives plain chat. Ollama offers it only as a cloud model, which runs on Ollama's servers."
+  },
+  {
+    "id": "hy4-774b",
+    "name": "Hy4 (770B-A49B)",
+    "family": "Hy4",
+    "lab": "Tencent (Hy team)",
+    "released": "2026-11",
+    "kind": "chat",
+    "arch": "moe",
+    "params_total_b": 774.4,
+    "params_active_b": 49,
+    "modalities": [
+      "text",
+      "image"
+    ],
+    "context_max": 1048576,
+    "license": "Tencent Hy License 1.0 (modified Apache-2.0)",
+    "license_note": "Commercial use is allowed. Companies that sell model access as an online service need a separate licence from Tencent if they earn more than US$50 million a year or the service has more than 100 million monthly users; use inside your own company is exempt.",
+    "arch_detail": {
+      "layers": 78,
+      "kv_heads": null,
+      "head_dim": null,
+      "attention": "MLA",
+      "kv_note": "Gated DeepSeek Sparse Attention on all 78 layers with an MLA cache (512-dim latent + 64-dim RoPE key). 21 layers also cache a 128-dim indexer key that the other 57 reuse (~5 KB/token extra at FP16, not counted)."
+    },
+    "kv_bytes_per_token_fp16": 89856,
+    "thinking": "optional",
+    "tool_use": true,
+    "strengths": [
+      "coding",
+      "reasoning",
+      "vision"
+    ],
+    "good_for": "Broad general knowledge and very hard programming problems, and it reads images and screenshots.",
+    "weak_at": "Needs a test version of llama.cpp, and often answers confidently when it does not know.",
+    "tier": "frontier-class",
+    "quality_index": 34.6,
+    "quality_index_source": "artificial-analysis",
+    "hf_repo": "tencent/Hy4",
+    "gguf_repo": "Xylolabs/Hy4-GGUF",
+    "ollama_tag": null,
+    "notes": "The released files are full 16-bit (about 1.5 TB); Tencent also publishes an 8-bit version. Standard llama.cpp cannot run this final version yet: the community compact files (about 464 GB at 4-bit) need a test version. Thinking can be switched off for direct answers. Ollama offers it only as a cloud model, which runs on Ollama's servers."
   },
   {
     "id": "muse-spark-open-816b-a42b",
@@ -1971,6 +2223,47 @@
     "gguf_repo": "unsloth/Mistral-Large-4-1T-A52B-GGUF",
     "ollama_tag": null,
     "notes": "Standard llama.cpp appears to support it, since the llama.cpp team publishes compact files for it. You can set how much it thinks: low, medium or high. It was trained in Mistral's own data centres in the EU."
+  },
+  {
+    "id": "ergo-1.1t",
+    "name": "Amazon Ergo (1.1T-A55B)",
+    "family": "Ergo",
+    "lab": "Amazon (Frontier Model Research)",
+    "released": "2026-12",
+    "kind": "chat",
+    "arch": "moe",
+    "params_total_b": 1105.6,
+    "params_active_b": 55,
+    "modalities": [
+      "text"
+    ],
+    "context_max": 1048576,
+    "license": "Amazon Ergo Open-Weights License",
+    "license_note": "Commercial use is allowed, including inside your own products. Companies that sell model access as an online service and earn more than US$20 million in 12 months need a separate agreement with Amazon. Amazon's usage policy applies, and you may not use the model to reconstruct its training data.",
+    "arch_detail": {
+      "layers": 64,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "attention": "sliding-window-hybrid",
+      "kv_note": "Every 4th layer (16 of 64) attends to the whole context with 8 KV heads and no position encoding; the other 48 layers use a 512-token sliding window, which adds a fixed ~101 MB at FP16 once the context is longer than 512 tokens."
+    },
+    "kv_bytes_per_token_fp16": 65536,
+    "thinking": "always",
+    "tool_use": true,
+    "strengths": [
+      "coding",
+      "agents",
+      "long-context"
+    ],
+    "good_for": "Second only to Kimi K3.1 Pro among open models, built for long programming jobs it does on its own.",
+    "weak_at": "Text only, and weaker at science and general knowledge than at programming.",
+    "tier": "frontier-class",
+    "quality_index": 38,
+    "quality_index_source": "artificial-analysis",
+    "hf_repo": "Amazon-FMR/Ergo",
+    "gguf_repo": "ggml-org/Ergo-GGUF",
+    "ollama_tag": null,
+    "notes": "The released files are already compressed (mostly 4-bit, about 626 GB), so higher precision settings add nothing. Standard llama.cpp has run it since early December 2026, and the llama.cpp team publishes compact files for it (about 622 GB). It always thinks before answering. Ollama offers it only as a cloud model, which runs on Ollama's servers."
   },
   {
     "id": "kimi-k2.7-code",
@@ -2177,6 +2470,48 @@
     "gguf_repo": "ggml-org/embeddinggemma-2-GGUF",
     "ollama_tag": "embeddinggemma-2:740m",
     "notes": "The image and audio parts load only when needed, so text search uses just the 270M text part; Ollama also has a text-only version (embeddinggemma-2:270m). Its search vectors have 768 numbers and can be shortened to 128. It covers more than 100 languages."
+  },
+  {
+    "id": "mistral-multimodal-embed-1b",
+    "name": "Mistral Multimodal Embed 1B",
+    "family": "Mistral Multimodal Embed",
+    "lab": "Mistral AI",
+    "released": "2026-11",
+    "kind": "embedding",
+    "arch": "dense",
+    "params_total_b": 1.24,
+    "params_active_b": 1.24,
+    "modalities": [
+      "text",
+      "image",
+      "video"
+    ],
+    "context_max": null,
+    "license": "Apache-2.0",
+    "license_note": "Permissive: companies of any size may use it commercially. If you pass the model files on, include the licence and notices.",
+    "arch_detail": {
+      "layers": 14,
+      "kv_heads": 14,
+      "head_dim": 128,
+      "attention": "full-GQA",
+      "kv_note": "Dual encoder (CLIP-style): a 14-layer text part (783M, causal attention, 14 heads, no grouped KV), a 24-layer image part (409M) and a 4-layer video part (50M). No KV cache is kept between requests; memory scales with batch size, image size and text length. Layers/heads refer to the text part."
+    },
+    "kv_bytes_per_token_fp16": null,
+    "thinking": "none",
+    "tool_use": false,
+    "strengths": [
+      "vision",
+      "multilingual"
+    ],
+    "good_for": "Finds photos and short video clips from a typed description in many languages, or sorts them into categories you name.",
+    "weak_at": "Only links text with photos and videos; it is not meant for searching documents, scanned pages or code.",
+    "tier": "tiny",
+    "quality_index": null,
+    "quality_index_source": null,
+    "hf_repo": "mistralai/Mistral-Multimodal-Embed-1B",
+    "gguf_repo": null,
+    "ollama_tag": null,
+    "notes": "It runs with Python through the Sentence Transformers library, on an ordinary processor or a graphics card; llama.cpp, Ollama and LM Studio cannot run it yet. Its search vectors have 1,024 numbers, and Mistral sets no length limit for the search text. Videos are read as 16 still frames, so it suits clips of up to about a minute. It was tested in 36 languages, including German and Swedish."
   },
   {
     "id": "qwen3-reranker-0.6b",

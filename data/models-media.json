@@ -1,5 +1,88 @@
 [
   {
+    "id": "ming-image-0.2-design",
+    "name": "Ming-Image-0.2-Design",
+    "family": "Ming-Image",
+    "lab": "inclusionAI (Ant Group)",
+    "released": "2026-11",
+    "kind": "image",
+    "also_edits": false,
+    "params_total_b": 6.15,
+    "components": [
+      {
+        "name": "Ling-mini-2.0 text encoder (mixture-of-experts, about 1.4B active)",
+        "params_b": 16.3
+      },
+      {
+        "name": "Connector between text encoder and image model (6.2 GB bf16 in the official repo)",
+        "params_b": null
+      },
+      {
+        "name": "RGBA VAE (retrained Qwen-Image VAE; count from the 0.25 GB bf16 file)",
+        "params_b": 0.13
+      },
+      {
+        "name": "Optional prompt rewriter recommended by ComfyUI (Qwen3.8-27B)",
+        "params_b": 27.8
+      }
+    ],
+    "native_precision": "bf16",
+    "weights_gb_by_precision": {
+      "bf16": 12.31,
+      "int8": 6.18,
+      "w4a8": 3.49,
+      "q8_gguf": 6.66,
+      "q4_gguf": 4.13
+    },
+    "weights_resident_fraction": 1,
+    "text_encoder_gb": 34.02,
+    "text_encoder_gb_by_precision": {
+      "bf16": 34.02,
+      "int8": 19.51,
+      "q8_gguf": 19.31,
+      "w4a8": 12.81,
+      "q4_gguf": 11.82
+    },
+    "can_offload_text_encoder": true,
+    "activation_gb_at_typical": 3,
+    "vram_gb": {
+      "comfortable": 24,
+      "minimum_with_offload": 8,
+      "note": "The lab validated only one 80 GiB GPU at full precision (about 53 GB of files). ComfyUI's default 8-bit pair (6.2 GB image model + 19.5 GB text encoder, loaded one after the other) suits 24 GB cards (community guide: 24 GB VRAM and 32 GB RAM). A community test on a 16 GB AMD RX 7800 XT with 16 GB RAM and 4-bit W4A8 files peaked at 12.9-13.9 GB at 2048x2048. A 4-bit build was tested on an 8 GB RTX 3070 (1024x1024 recommended); the 8 GB minimum rests on that one report. The optional prompt rewriter adds 17.3 GB (4-bit) and is unloaded before the picture is made."
+    },
+    "typical_output": "2048x2048 image (transparent RGBA on request), 12 steps, no CFG",
+    "typical_workload": {
+      "megapixels": 4.19,
+      "steps": 12
+    },
+    "speed_reference": {
+      "gpu": "AMD Radeon RX 7800 XT 16 GB (ComfyUI, community 4-bit W4A8 image model and text encoder)",
+      "gpu_id_hint": "Radeon RX 7800 XT",
+      "value": "≈ 102 s per 2048x2048 image (12 steps; 101.5-107.2 s over 11 test images; peak 11.6-15.5 GB VRAM). Apple M5 Max 128 GB (community MLX port): 17-24 s per 1024x1024 image, 8.2 s per step at 2048x2048.",
+      "seconds": 102,
+      "precision": "w4a8",
+      "offloaded": null,
+      "source": "https://huggingface.co/kush2000/Ming-Image-0.2-Design-ComfyUI-Quants ; https://huggingface.co/amarck/Ming-Image-0.2-Design-MLX",
+      "confidence": "measured-by-others"
+    },
+    "speed_scaling": "It always runs 12 steps, each a single pass. Time grows faster than the number of pixels: on an Apple M5 Max a step took about 1.3 seconds at 1024x1024 and 8.2 seconds at 2048x2048, so 4 times the pixels cost about 6 times the time. The optional prompt rewriter, a 27B language model, first writes a detailed layout description, which adds its own time.",
+    "output_limits": "Creates images from text only; a separate Layer model splits a finished design into editable transparent layers. Best at 2048x2048; other shapes between 1:4 and 4:1 are made at the nearest built-in size and resized. Gives a real transparent background when the prompt starts with a fixed phrase such as 'RGBA, 4-channel, transparent background'. Strong at text-heavy layouts: web pages, app screens, posters, infographics and product images. Works best with long, structured prompts; the lab publishes the instructions for a language model that writes them.",
+    "license": "MIT",
+    "license_note": "Permissive: commercial use is allowed. The text encoder is also MIT, and the optional prompt rewriter (Qwen3.8-27B) is under the permissive Apache 2.0 licence.",
+    "tier": "frontier-class",
+    "good_for": "The top-rated open model for new images, especially text-heavy designs like web pages, posters and infographics, with real transparency.",
+    "weak_at": "Makes images from text only, with no editing, and needs long, structured prompts or a large prompt rewriter.",
+    "hf_repo": "inclusionAI/Ming-Image-0.2-Design",
+    "tools": [
+      "ComfyUI",
+      "Ming-Image reference code (infer.py)",
+      "vLLM-Omni",
+      "DiffSynth-Studio (including a low-memory mode)",
+      "MLX (community port, Mac)"
+    ],
+    "notes": "The image model is small, but the text encoder (the part that reads your prompt) is large: 19.5 GB in ComfyUI's 8-bit version and 12.8 GB in 4-bit. ComfyUI loads the two one after the other, so a 16 GB card works with the 4-bit files. The optional prompt rewriter is another 17.3 GB in 4-bit; you can switch it off and write the structured prompt yourself. On Macs a community version needs at least 32 GB of memory for 1024x1024 and 48 GB for 2048x2048. The released model is a fast 12-step version, and the lab has no plans to publish the slower original that is easier to train further."
+  },
+  {
     "id": "minimax-h3-image",
     "name": "MiniMax-H3-Image",
     "family": "MiniMax H3",
@@ -365,14 +448,14 @@
     "notes": "On a Mac, one user reported about 146 seconds per 1024 x 1024 image on a 16 GB M1 Pro MacBook (in the Siliconed app). On AMD graphics, one user reported about 9 seconds per 1-megapixel image on an RX 9070 XT with the 8-bit (INT8) version."
   },
   {
-    "id": "ideogram-4",
-    "name": "Ideogram 4",
+    "id": "ideogram-4.6-dev",
+    "name": "Ideogram 4.6 Dev",
     "family": "Ideogram 4",
     "lab": "Ideogram",
-    "released": "2026-06",
-    "kind": "image",
-    "also_edits": false,
-    "params_total_b": 18.6,
+    "released": "2026-12",
+    "kind": "image-edit",
+    "also_edits": true,
+    "params_total_b": 9.3,
     "components": [
       {
         "name": "Qwen3-VL-8B-Instruct text encoder",
@@ -381,60 +464,68 @@
       {
         "name": "FLUX.2 VAE",
         "params_b": 0.08
+      },
+      {
+        "name": "Magic prompt LoRA for the text encoder (optional prompt rewriter; 0.84 GB ComfyUI file, 2.9 GB with its output head in the official repo)",
+        "params_b": null
       }
     ],
-    "native_precision": "fp8 (no bf16 weights published)",
+    "native_precision": "bf16",
     "weights_gb_by_precision": {
-      "fp8": 18.6,
-      "int8": 19.2,
-      "nvfp4": 11,
-      "nf4": 10.4,
-      "q4_gguf": 11.2
+      "bf16": 18.56,
+      "fp8": 9.29,
+      "int8": 9.59,
+      "nf4": 5.68,
+      "q8_gguf": 10.14,
+      "q4_gguf": 5.81
     },
     "weights_resident_fraction": 1,
-    "text_encoder_gb": 10.6,
+    "text_encoder_gb": 16.29,
     "text_encoder_gb_by_precision": {
-      "fp8": 10.6,
-      "nvfp4": 6.3
+      "bf16": 16.29,
+      "fp8": 8.78,
+      "int8": 9.35,
+      "nvfp4": 6.31,
+      "nf4": 5.48
     },
     "can_offload_text_encoder": true,
-    "activation_gb_at_typical": 2.5,
+    "activation_gb_at_typical": 3,
     "vram_gb": {
-      "comfortable": 32,
-      "minimum_with_offload": 16,
-      "note": "Two 9.3 GB fp8 transformers (with and without the prompt) plus a 10.6 GB fp8 text encoder are about 29 GB of weights, which a 32 GB RTX 5090 holds. Users run it on 16 GB RTX 4060 Ti cards in ComfyUI with offloading. The 16 GB minimum is an estimate from those reports."
+      "comfortable": 24,
+      "minimum_with_offload": 8,
+      "note": "Ideogram and the ComfyUI docs say the 8-bit files (9.6 GB image model + 9.4 GB text encoder, loaded one after the other) or the fp8/nf4 builds fit a 24 GB card. With everything kept on the GPU in bf16, Diffusers peaked at 38.2 GiB (41 GB) at 1920x1088 (community measurement on a 96 GB RTX PRO 6000). Creators featured on Ideogram's model page ran it on 12 GB RTX 3060 cards and an 8 GB RTX 3070 in ComfyUI; the 8 GB minimum rests on that one mention (compressed files plus offloading, estimate). The optional magic prompt LoRA reuses the loaded text encoder, so it adds little memory."
     },
-    "typical_output": "Up to 2048x2048 image, 48 steps with CFG (presets: 20 and 12 steps)",
+    "typical_output": "1920x1088 image or edit, 12 steps, no CFG (ComfyUI template default: 2 MP)",
     "typical_workload": {
-      "megapixels": 2.23,
-      "steps": 48
+      "megapixels": 2.09,
+      "steps": 12
     },
     "speed_reference": {
-      "gpu": "RTX 5090",
-      "gpu_id_hint": "GeForce RTX 5090",
-      "value": "≈ 2.6 s per step at 2048x1088 (≈ 1.7 s with flash attention), so ≈ 125 s (≈ 82 s) per 48-step image (fp8)",
-      "seconds": 125,
-      "precision": "fp8",
+      "gpu": "RTX PRO 6000 Blackwell Server Edition 96 GB (Diffusers, bf16, everything on the GPU)",
+      "gpu_id_hint": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "value": "≈ 14.0 s per 1920x1088 image (12 steps, text encoding and decoding included, prompt rewriter off); edit with one reference image ≈ 19.3 s. Creators on Ideogram's page report about 59 s for 1024x1024 on two RTX 3060 12 GB cards and about 3 min for a 4 MP image on one RTX 3060.",
+      "seconds": 14,
+      "precision": "bf16",
       "offloaded": false,
-      "source": "https://huggingface.co/Comfy-Org/Ideogram-4/discussions/6",
+      "source": "https://huggingface.co/akhaliq/Ideogram-4.6-dev-TurboTime (eval_rtx_pro_6000/metrics.json); https://ideogram.ai/models/4.6-dev",
       "confidence": "measured-by-others"
     },
-    "speed_scaling": "Every step runs both of its models (for guidance), so a step costs about twice a single pass. The default is 48 steps; the 20-step and 12-step presets are about 2.4 and 4 times faster, with some loss of quality. The time per step grows with pixel count.",
-    "output_limits": "Creates images from text only, at any size from 256 to 2048 pixels per side (multiples of 16) and shapes up to 6:1. Very clear lettering in images, in several languages. You can describe the layout in a structured text format (JSON), mark positions with boxes and give exact colours as colour codes.",
-    "license": "Ideogram 4 Non-Commercial License",
-    "license_note": "Non-commercial only. Using the images in revenue-generating products, or to promote them, is not allowed.",
+    "speed_scaling": "It always runs 12 steps, and each step runs the model once, so it is much faster than Ideogram 4, which ran two models for 48 steps. The time per step grows with the pixels of the picture and of any reference images: an edit with one reference took about 40% longer than a new picture of the same size. At 4 megapixels one user reported about 3 minutes on an RTX 3060. The optional prompt rewriter first writes a long description with a language model, which adds time before the picture starts.",
+    "output_limits": "Edits images from plain instructions and creates them from text, in one model. Takes one or more reference images and can combine a person, a product and a style from several. Any size up to 16 megapixels (4096x4096), each side between 256 and 8192 pixels in steps of 16, shapes up to 6:1. Very clear lettering; you can describe the layout in a structured text format (JSON), mark positions with boxes and give exact colours as colour codes. After an edit, a clean-up step puts back the pixels you did not ask to change.",
+    "license": "Ideogram 4.6 Non-Commercial Model Agreement",
+    "license_note": "Free for non-commercial use, and for commercial use if your organisation's total yearly revenue (including related companies) is under US$1 million; if you work for an employer or client, their revenue must also be under that limit. Offering the model to others as an online service needs a separate agreement. You must filter or review what it makes. No country exclusions were found.",
     "tier": "strong",
-    "good_for": "Made for posters, logos and layouts with lots of readable text, exact colours and precise placement.",
-    "weak_at": "Non-commercial licence, and heavy because it runs two models at every step.",
-    "hf_repo": "ideogram-ai/ideogram-4-fp8",
+    "good_for": "Precise step-by-step edits that leave the rest of the picture alone, and posters with lots of correctly spelled text.",
+    "weak_at": "Early user reports on its edits are mixed; the top-ranked online version adds extras not in the download.",
+    "hf_repo": "ideogram-ai/Ideogram-4.6-dev",
     "tools": [
       "ComfyUI",
-      "Ideogram reference code (ideogram4)",
-      "Diffusers (nf4 build only)",
+      "Diffusers (install from source)",
+      "Ideogram reference code (ideogram4.6)",
       "stable-diffusion.cpp",
-      "mflux"
+      "DiffusionBear (Mac, 4-bit)"
     ],
-    "notes": "It runs two models at every step, so you need both files, and the memory figure counts both: each file is half the listed size (for example 9.3 GB of the 18.6 GB at 8-bit). The 4-bit NF4 version runs only on NVIDIA cards. The SageAttention speed-up does not work with it; the flash-attn add-on made it about 1.5 times faster on an RTX 5090."
+    "notes": "You must accept the licence on Hugging Face before downloading. ComfyUI's default files are 8-bit: 9.6 GB for the image model and 9.4 GB for the text encoder (the part that reads your prompt), which fits a 24 GB card; the full 16-bit files need about 41 GB if everything stays loaded. The prompt rewriter is a small add-on to the text encoder that is already loaded, so it does not need a second model in memory. On a Mac it runs in DiffusionBear with 4-bit files. Results can differ from Ideogram's own online service, which adds processing that is not in the download."
   },
   {
     "id": "z-image-turbo",
@@ -2359,5 +2450,123 @@
       "SGLang-Omni"
     ],
     "notes": "NVIDIA publishes its own 16-bit, 8-bit (34.7 GB) and 4-bit (21.6 GB) versions, and the community compact files need an extra 1.67 GB file for the audio part. NVIDIA's fastest published speeds come from its NIM service software, and NVIDIA says the open release is about half as fast. No speed test on a home graphics card was found."
+  },
+  {
+    "id": "cohere-transcribe-2.0",
+    "name": "Cohere Transcribe 2",
+    "family": "Cohere Transcribe",
+    "lab": "Cohere",
+    "released": "2026-12",
+    "kind": "stt",
+    "also_edits": false,
+    "params_total_b": 2.15,
+    "components": [],
+    "native_precision": "bf16",
+    "weights_gb_by_precision": {
+      "bf16": 4.29,
+      "q8_gguf": 2.35,
+      "q4_gguf": 1.4
+    },
+    "weights_resident_fraction": 1,
+    "text_encoder_gb": 0,
+    "text_encoder_gb_by_precision": {},
+    "can_offload_text_encoder": false,
+    "activation_gb_at_typical": 0.5,
+    "vram_gb": {
+      "comfortable": 6,
+      "minimum_with_offload": 0,
+      "note": "Estimate: no official GPU figure. BF16 weights are 4.3 GB; transcribe.cpp measured a 4.5 GB footprint on an Apple M1 GPU with the 16-bit file and 2.5 GB of device memory with the 8-bit file on a Radeon laptop chip. Cohere's datasheet gives 4.74 GB peak RAM on CPU (setup not published). 0 = runs on CPU only: 8-bit file 2.35-2.65 GB RAM, 4.6-5.6x real time on a Ryzen 7 PRO 4750U laptop (transcribe.cpp). On CPU, transcribe.cpp expands the 16-bit file to about 13 GB, so use the 8-bit or 4-bit files there."
+    },
+    "typical_output": "60 s of recorded speech transcribed to punctuated text with word timestamps",
+    "typical_workload": {
+      "audio_seconds": 60
+    },
+    "speed_reference": {
+      "gpu": "Apple M1 GPU (transcribe.cpp, Metal, Q8_0, 35 s clip)",
+      "gpu_id_hint": "Apple M1",
+      "value": "≈ 16x real time → about 3.8 s per minute of audio. Ryzen 7 PRO 4750U laptop: 9.2x (Vulkan), 4.6x (CPU); Apple M1 CPU: 6.6x. Open ASR Leaderboard (H200, batched): RTFx 8,718; vLLM on one H100 (Cohere, long audio): RTFx 4,310",
+      "seconds": 3.8,
+      "precision": "q8_gguf",
+      "offloaded": false,
+      "source": "https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/cohere-transcribe-2.0.md",
+      "confidence": "measured-by-others"
+    },
+    "speed_scaling": "Long recordings are cut at quiet moments into pieces of up to 35 seconds, and each piece is written out one word piece at a time, so time grows roughly in a straight line with the length of the recording and with how much is said. Word timings come from the same pass and add little time. A graphics chip helps a lot: on a 2020 laptop it ran about 5 times faster than real time on the processor and about 9 times on the built-in graphics; an Apple M1 graphics chip managed about 16 times.",
+    "output_limits": "14 languages, detected automatically or set by hand: English, French, German, Italian, Spanish, Portuguese, Greek, Dutch, Polish, Chinese, Japanese, Korean, Vietnamese and Arabic. No Swedish or other Nordic languages. The detected language is not reported, and on clips under 4 seconds you should set it yourself. Any length: long files are cut into pieces of up to 35 seconds. Timings for each word to a hundredth of a second, and it can also time a transcript you already have. Word-for-word transcripts (with 'um' and repeats) or clean ones. No speaker labels, no custom word lists, and live use only in short pieces.",
+    "license": "Apache-2.0",
+    "license_note": "Free for commercial use.",
+    "tier": "strong",
+    "good_for": "The most accurate open model on the main English leaderboard and for long recordings, with precise word timings; very strong German.",
+    "weak_at": "Only 14 languages, with no Swedish or other Nordic languages, and no speaker labels.",
+    "hf_repo": "CohereLabs/cohere-transcribe-2.0",
+    "tools": [
+      "Transformers (5.27 or newer)",
+      "vLLM",
+      "transcribe.cpp",
+      "audio.cpp",
+      "llama.cpp (no word timings)",
+      "MLX (mlx-audio)",
+      "FluidAudio (Core ML)"
+    ],
+    "notes": "Compact 8-bit (2.4 GB) and 4-bit (1.4 GB) files run in small programs such as transcribe.cpp and audio.cpp, and many dictation apps (for example Handy, Superwhisper and Spokenly) already offer it. llama.cpp added it on 11 December 2026, but without word timings. On a processor, use the compact files: the full 16-bit file is expanded to about 13 GB of memory there. Whole long files cannot be done in one pass; every tool cuts them into pieces of up to 35 seconds."
+  },
+  {
+    "id": "cohere-transcribe-2.0-nano",
+    "name": "Cohere Transcribe 2 Nano",
+    "family": "Cohere Transcribe",
+    "lab": "Cohere",
+    "released": "2026-12",
+    "kind": "stt",
+    "also_edits": false,
+    "params_total_b": 0.46,
+    "components": [],
+    "native_precision": "bf16",
+    "weights_gb_by_precision": {
+      "bf16": 0.91,
+      "q8_gguf": 0.53,
+      "q4_gguf": 0.33
+    },
+    "weights_resident_fraction": 1,
+    "text_encoder_gb": 0,
+    "text_encoder_gb_by_precision": {},
+    "can_offload_text_encoder": false,
+    "activation_gb_at_typical": 0.4,
+    "vram_gb": {
+      "comfortable": 2,
+      "minimum_with_offload": 0,
+      "note": "0 = runs on CPU without a GPU: 0.65-0.97 GB RAM with the 8-bit file and 17-23x real time on laptop processors (transcribe.cpp, Apple M1 and Ryzen 7 PRO 4750U). Cohere's datasheet gives 1.34 GB peak RAM on CPU (setup not published). transcribe.cpp measured about 1.0-1.2 GB on an Apple M1 GPU with the 16-bit file. 2 GB comfortable is an estimate."
+    },
+    "typical_output": "60 s of recorded speech transcribed to punctuated text with word timestamps",
+    "typical_workload": {
+      "audio_seconds": 60
+    },
+    "speed_reference": {
+      "gpu": "Apple M1 GPU (transcribe.cpp, Metal, Q8_0, 35 s clip)",
+      "gpu_id_hint": "Apple M1",
+      "value": "≈ 43x real time → about 1.4 s per minute of audio. Apple M1 CPU: 23x; Ryzen 7 PRO 4750U laptop: 30x (Vulkan), 17x (CPU). Open ASR Leaderboard (H200, batched): RTFx 20,472; vLLM on one H100 (Cohere, long audio): RTFx 8,120",
+      "seconds": 1.4,
+      "precision": "q8_gguf",
+      "offloaded": false,
+      "source": "https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/cohere-transcribe-2.0-nano.md",
+      "confidence": "measured-by-others"
+    },
+    "speed_scaling": "Long recordings are cut at quiet moments into pieces of up to 35 seconds, and each piece is written out one word piece at a time, so time grows roughly in a straight line with the length of the recording. It runs 17 to 23 times faster than real time on ordinary laptop processors, so a graphics card is not needed. The full model is about 3 to 4 times slower on the same machine.",
+    "output_limits": "Same 14 languages as the full model, detected automatically or set by hand: English, French, German, Italian, Spanish, Portuguese, Greek, Dutch, Polish, Chinese, Japanese, Korean, Vietnamese and Arabic. No Swedish or other Nordic languages. Any length: long files are cut into pieces of up to 35 seconds. Timings for each word to a hundredth of a second, word-for-word or clean transcripts, and timing of a transcript you already have. No speaker labels, no custom word lists, and live use only in short pieces.",
+    "license": "Apache-2.0",
+    "license_note": "Free for commercial use.",
+    "tier": "efficient",
+    "good_for": "More accurate than several much larger models in English and German, and fast enough for dictation on an ordinary laptop processor.",
+    "weak_at": "Only 14 languages, with no Swedish, and clearly behind the full model on non-English speech.",
+    "hf_repo": "CohereLabs/cohere-transcribe-2.0-nano",
+    "tools": [
+      "Transformers (5.27 or newer)",
+      "vLLM",
+      "transcribe.cpp",
+      "audio.cpp",
+      "llama.cpp (no word timings)",
+      "MLX (mlx-audio)",
+      "FluidAudio (Core ML)"
+    ],
+    "notes": "The 8-bit file is only 0.53 GB, so it suits laptops and small computers, and several dictation apps, for example Handy, offer it for offline typing by voice. llama.cpp added it on 11 December 2026, but without word timings. Across its 14 languages it makes about 1.5 more errors per 100 words than the full model."
   }
 ]

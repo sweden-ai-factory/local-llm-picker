@@ -18,7 +18,7 @@ The tool is a four-step path. Each step can also be opened on its own, and the C
 
 1. **Machine.** Two sliders for graphics card memory and computer memory, a switch for Macs and other shared-memory computers, and a list of 320 or so graphics cards, Macs, mini PCs, servers and processors to pick from. "Detect this computer" reads the graphics card name from the browser.
 2. **Sizes.** The largest model size your machine runs comfortably, what a model of that size can and cannot do, and a chart from 0.5 billion to 3 trillion parameters.
-3. **Models.** A best pick for your machine and a short list of alternatives, with speed, memory, licence and a command to start it. About 50 text and vision models, and 34 image, video, speech and transcription models.
+3. **Models.** A best pick for your machine and a short list of alternatives, with speed, memory, licence and a command to start it. About 55 text and vision models, and 37 image, video, speech and transcription models.
 4. **Costs.** For the model you choose and the way you use it: the cost of buying and running hardware, of a hosted pay-per-token API for the same model, of renting a GPU by the hour, and a paid assistant for reference. Prices can be shown in EUR, SEK or USD. It works for text, images, video and speech.
 
 Beside the path:

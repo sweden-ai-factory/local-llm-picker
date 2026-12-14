@@ -115,7 +115,10 @@
     const resident = model.params_resident_b || model.params_total_b;
     const activeFrac = clamp(model.params_active_b / resident, 0.0001, 1);
     const touched = activeFrac >= 1 ? 1 : 1 - Math.pow(1 - activeFrac, users);
-    const weightsReadGB = mem.weights * touched * GIB;   // back to decimal GB: speed is bytes per second
+    // Looped models (such as Nanbeige4.3) run their layers more than once per token, so they list
+    // more active than stored parameters: every pass reads the weights again.
+    const passes = Math.max(1, model.params_active_b / resident);
+    const weightsReadGB = mem.weights * touched * passes * GIB;   // back to decimal GB: speed is bytes per second
     const kvReadGB = users * kvPerTokenBytes(model) * (kvBits / 16) * ctx * 0.5 / GB;   // half-full on average
 
     // how many weights live in fast memory vs system RAM
@@ -134,7 +137,7 @@
     // Routing in MoE models adds about twice as much again (graphics card 1 + 2 ms, Mac 2 + 4 ms);
     // reported MoE speeds on Macs fall further behind graphics cards than dense ones do.
     const fixedS = machine.stepS == null ? 0.001 : machine.stepS;
-    let step = tFast + tRam + fixedS * (activeFrac < 1 ? 3 : 1);
+    let step = tFast + tRam + fixedS * (activeFrac < 1 ? 3 : 1) * passes;
 
     // compute limit (matters with many users or slow chips)
     if (machine.tflops && ramWeights === 0) {

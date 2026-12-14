@@ -136,7 +136,9 @@
     let best = 0, bestR = null;
     for (const U of [1, 2, 4, 8, 16, 32, 64, 128, 256]) {
       const r = E.estimateText(model, quantFor(), machine, { ctx, users: U, kvBits: 16 });
-      if (r.tps >= 8 && (r.fit === 'gpu' || (spill && U === 1 && r.fit === 'offload'))) { best = U; bestR = r; } else break;
+      // the user's own machine may spill into system RAM, for as many people as still get 8 tokens a second;
+      // otherwise a graphics card with spill would count for less than a processor-only PC with the same RAM
+      if (r.tps >= 8 && (r.fit === 'gpu' || (spill && r.fit === 'offload'))) { best = U; bestR = r; } else break;
     }
     return { users: best, r: bestR };
   }
