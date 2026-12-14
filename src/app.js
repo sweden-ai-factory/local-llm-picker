@@ -884,11 +884,17 @@
     const c = S.calc;
     const real = c.modelId ? D.llm.find(m => m.id === c.modelId) : null;
     const total = c.params;
-    const active = c.moe ? Math.max(0.1, total * c.activePct / 100) : total;
-    const kv = real && c.attn === 1 && Math.abs(real.params_total_b - total) < 1e-6
-      ? real.kv_bytes_per_token_fp16
-      : 50000 * Math.sqrt(total) * (c.attn || 1);
-    return { id: 'calc', name: 'Your model', params_total_b: total, params_active_b: active, kv_bytes_per_token_fp16: kv, modalities: [], arch: c.moe ? 'moe' : 'dense', native_bits: real && Math.abs(real.params_total_b - total) < 1e-6 ? real.native_bits : null, real };
+    // while the size is that of the chosen real model, keep what the size alone does not tell:
+    // a part that can stay on the disk, and layers that run more than once per word
+    const same = real && Math.abs(real.params_total_b - total) < 1e-6 ? real : null;
+    const resident = same && same.params_resident_b || null;
+    let active = c.moe ? Math.max(0.1, total * c.activePct / 100) : (resident || total);
+    if (same && c.moe === (same.arch === 'moe')) {
+      const share = Math.round(same.params_active_b / total * 100);
+      if (!c.moe || c.activePct === share || c.activePct === E.clamp(share, 2, 60)) active = same.params_active_b;
+    }
+    const kv = same && c.attn === 1 ? same.kv_bytes_per_token_fp16 : 50000 * Math.sqrt(total) * (c.attn || 1);
+    return { id: 'calc', name: 'Your model', params_total_b: total, params_active_b: active, params_resident_b: resident, kv_bytes_per_token_fp16: kv, modalities: same ? same.modalities : [], arch: c.moe ? 'moe' : 'dense', native_bits: same ? same.native_bits : null, real };
   }
 
   function calcEstimate() {
@@ -979,6 +985,8 @@
     $('#hMoe').textContent = c.moe
       ? 'A mixture-of-experts model holds many specialist blocks but uses only a few for each word. It needs memory for all of them, but runs about as fast as a much smaller model.'
       : 'A dense model uses all of its parameters for every word it writes.';
+    if (model.params_resident_b) $('#hMoe').textContent += ` Of this model, ${E.fmtParams(c.params - model.params_resident_b)} is a lookup table that can stay on the disk, so it needs less memory than its size suggests.`;
+    if (!c.moe && model.params_active_b > c.params) $('#hMoe').textContent += ' This one runs its layers more than once for every word, so it is slower than its size suggests.';
     $('#hQuant').textContent = quant.short + ' ' + `(${quant.bits} bits per value on average.)`;
     $('#hKv').textContent = (E.KV_BITS.find(k => k.id === c.kvBits) || {}).short || '';
 
